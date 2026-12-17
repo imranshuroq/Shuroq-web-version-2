@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ServiceDetailPage from "@/components/services/service-detail-page";
-import { serviceDetails } from "@/components/services/service-detail-content";
+
+import AssuranceBody from "./assurance-body";
 
 export const metadata: Metadata = {
   title: "Quality Assurance Engineering — Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Functional, performance, security, API, mobile, and automation testing built into the software lifecycle.",
 };
 
-export default function AssurancePage() {
-  return <ServiceDetailPage service={serviceDetails.assurance} />;
+export default function Page() {
+  return <AssuranceBody />;
 }

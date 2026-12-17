@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ProductEngineeringPage } from "@/components/services/product-engineering-page";
+import ProductEngineeringBody from "./product-engineering-body";
 
 export const metadata: Metadata = {
   title: "Product Engineering Services — Shuroq",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ProductEngineeringPage />;
+  return <ProductEngineeringBody />;
 }

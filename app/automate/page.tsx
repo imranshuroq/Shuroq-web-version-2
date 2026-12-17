@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ServiceDetailPage from "@/components/services/service-detail-page";
-import { serviceDetails } from "@/components/services/service-detail-content";
+
+import AutomateBody from "./automate-body";
 
 export const metadata: Metadata = {
   title: "Automation & DevOps Services — Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Automate software delivery, infrastructure, and repeatable business workflows with Shuroq.",
 };
 
-export default function AutomatePage() {
-  return <ServiceDetailPage service={serviceDetails.automate} />;
+export default function Page() {
+  return <AutomateBody />;
 }

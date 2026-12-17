@@ -13,6 +13,7 @@ import {
   type SiteFooterColumn,
   type SiteFooterLink,
 } from "@/components/arc/blocks/site-footer/site-footer";
+import { Translated } from "@/components/i18n/translated";
 import styles from "./home-page.module.css";
 
 export const metadata: Metadata = {
@@ -25,9 +26,9 @@ type Card = {
   image: string;
   href: string;
   alt: string;
-  tag: string;
-  title: string;
-  description: string;
+  tagKey: string;
+  titleKey: string;
+  descriptionKey: string;
 };
 
 /* The featured block mirrors the OpenAI home: one large story on the left and a
@@ -37,26 +38,25 @@ const featuredCards: Card[] = [
     image: withBasePath("/images/home/product-engineering.webp"),
     href: "/product-engineering/",
     alt: "Product engineering: one senior team takes an idea all the way to a shipped product.",
-    tag: "Service",
-    title: "One team, idea to launch",
-    description:
-      "Product thinking, platform work and delivery handled by the same senior engineers.",
+    tagKey: "card.featured1.tag",
+    titleKey: "card.featured1.title",
+    descriptionKey: "card.featured1.description",
   },
   {
     image: withBasePath("/images/home/cicd-pipelines.webp"),
     href: "/ci-cd-dev/",
     alt: "CI/CD and developer experience: build, test and release stages running continuously.",
-    tag: "Delivery",
-    title: "Releases without the drama",
-    description: "Pipelines reshaped so shipping stays fast, repeatable and low risk.",
+    tagKey: "card.featured2.tag",
+    titleKey: "card.featured2.title",
+    descriptionKey: "card.featured2.description",
   },
   {
     image: withBasePath("/images/home/devsecops.webp"),
     href: "/devsec-ops/",
     alt: "DevSecOps: application security monitored and enforced inside the delivery pipeline.",
-    tag: "Security",
-    title: "Security inside the pipeline",
-    description: "Controls built into build, test and release rather than added at the end.",
+    tagKey: "card.featured3.tag",
+    titleKey: "card.featured3.title",
+    descriptionKey: "card.featured3.description",
   },
 ];
 
@@ -65,26 +65,25 @@ const serviceCards: Card[] = [
     image: withBasePath("/images/home/site-reliability-engineering.webp"),
     href: "/sre-consultancy/",
     alt: "Site reliability engineering: a control room running live service health and scaling dashboards.",
-    tag: "Service",
-    title: "Services that hold under load",
-    description:
-      "The runbooks, tooling and on-call discipline that keep critical systems healthy.",
+    tagKey: "card.service1.tag",
+    titleKey: "card.service1.title",
+    descriptionKey: "card.service1.description",
   },
   {
     image: withBasePath("/images/home/data-and-analytics.webp"),
     href: "/data-analytics/",
     alt: "Data and analytics: live dashboards turning operational data into decisions.",
-    tag: "Data",
-    title: "Decisions, not dashboards",
-    description: "Live data shaped into something your teams can act on this quarter.",
+    tagKey: "card.service2.tag",
+    titleKey: "card.service2.title",
+    descriptionKey: "card.service2.description",
   },
   {
     image: withBasePath("/images/home/intelligent-automation.webp"),
     href: "/automate/",
     alt: "Intelligent automation: a robotic production line working through a repeatable workflow.",
-    tag: "Automation",
-    title: "Take the repetitive work away",
-    description: "Manual steps turned into reliable, monitored runbooks that keep running.",
+    tagKey: "card.service3.tag",
+    titleKey: "card.service3.title",
+    descriptionKey: "card.service3.description",
   },
 ];
 
@@ -93,25 +92,25 @@ const practiceCards: Card[] = [
     image: withBasePath("/images/home/platform-engineering.webp"),
     href: "/platformengineering/",
     alt: "Platform engineering: a team diagramming the internal platform their engineers will build on.",
-    tag: "Practice",
-    title: "Platforms your engineers own",
-    description: "An internal platform teams can build and ship on without waiting on a ticket.",
+    tagKey: "card.practice1.tag",
+    titleKey: "card.practice1.title",
+    descriptionKey: "card.practice1.description",
   },
   {
     image: withBasePath("/images/home/observability.webp"),
     href: "/observability-consult/",
     alt: "Observability: request traces and service health read from a wall of live monitors.",
-    tag: "Practice",
-    title: "See it before customers do",
-    description: "One place for service health, slow requests and the signals worth acting on.",
+    tagKey: "card.practice2.tag",
+    titleKey: "card.practice2.title",
+    descriptionKey: "card.practice2.description",
   },
   {
     image: withBasePath("/images/home/secure-software-delivery.webp"),
     href: "/devsec-ops/",
     alt: "Secure software delivery: build, scan and deploy stages verified before a release ships.",
-    tag: "Practice",
-    title: "Releases that survive scrutiny",
-    description: "Signed, scanned and audited delivery that stands up to a hard review.",
+    tagKey: "card.practice3.tag",
+    titleKey: "card.practice3.title",
+    descriptionKey: "card.practice3.description",
   },
 ];
 
@@ -120,25 +119,25 @@ const engagementCards: Card[] = [
     image: withBasePath("/images/home/project-based-delivery.webp"),
     href: "/about/",
     alt: "Project-based delivery: a scoped team planning a defined piece of work with the client.",
-    tag: "Engagement",
-    title: "Defined scope, clear outcomes",
-    description: "A scoped team, agreed milestones and a clean hand-off at the end.",
+    tagKey: "card.engagement1.tag",
+    titleKey: "card.engagement1.title",
+    descriptionKey: "card.engagement1.description",
   },
   {
     image: withBasePath("/images/home/managed-services.webp"),
     href: "/about/",
     alt: "Managed services: an operations team monitoring and tuning cloud infrastructure around the clock.",
-    tag: "Engagement",
-    title: "Run by us, improved continuously",
-    description: "We operate, monitor and tune your platform every day of the year.",
+    tagKey: "card.engagement2.tag",
+    titleKey: "card.engagement2.title",
+    descriptionKey: "card.engagement2.description",
   },
   {
     image: withBasePath("/images/home/dedicated-engineering-teams.webp"),
     href: "/about/",
     alt: "Dedicated engineering teams: engineers working together around a shared laptop.",
-    tag: "Engagement",
-    title: "Engineering that scales with you",
-    description: "Skilled engineers embedded in your roadmap and the way your team works.",
+    tagKey: "card.engagement3.tag",
+    titleKey: "card.engagement3.title",
+    descriptionKey: "card.engagement3.description",
   },
 ];
 
@@ -162,20 +161,22 @@ function CardTile({
         <Image src={card.image} alt={card.alt} fill sizes={sizes} />
       </div>
       <div className={styles.cardBody}>
-        <span className={styles.cardTag}>{card.tag}</span>
-        <h3 className={styles.cardTitle}>{card.title}</h3>
-        <p className={styles.cardDescription}>{card.description}</p>
+        <span className={styles.cardTag}>
+          <Translated k={card.tagKey} />
+        </span>
+        <Translated as="h3" className={styles.cardTitle} k={card.titleKey} />
+        <Translated as="p" className={styles.cardDescription} k={card.descriptionKey} />
       </div>
     </Link>
   );
 }
 
-function SectionHeading({ title, titleId, href, action }: { title: string; titleId: string; href: string; action: string }) {
+function SectionHeading({ titleKey, titleId, href, actionKey }: { titleKey: string; titleId: string; href: string; actionKey: string }) {
   return (
     <div className={styles.sectionHeading}>
-      <h2 id={titleId}>{title}</h2>
+      <Translated as="h2" id={titleId} k={titleKey} />
       <Link href={href}>
-        {action} <span aria-hidden="true">↗</span>
+        <Translated k={actionKey} /> <span aria-hidden="true">↗</span>
       </Link>
     </div>
   );
@@ -238,11 +239,8 @@ export default function Home() {
       <SiteNav />
 
       <section className={styles.hero} aria-labelledby="home-title">
-        <h1 id="home-title">We build digital products, custom software, and practical AI solutions.</h1>
-        <p className={styles.heroLead}>
-          Tell us what you are building and we will point you at the right service, the right
-          approach and the right people.
-        </p>
+        <Translated as="h1" id="home-title" k="home.hero.title" />
+        <Translated as="p" className={styles.heroLead} k="home.hero.lead" />
         <div className={styles.assistantWrap}>
           <ShuroqAssistant />
         </div>
@@ -258,10 +256,10 @@ export default function Home() {
             lightClassName={styles.featureSpotlight}
           >
             <SectionHeading
-              title="Where Shuroq shows up"
+              titleKey="home.featured.title"
               titleId="featured-title"
               href="/services/"
-              action="All services"
+              actionKey="home.featured.action"
             />
             <div className={styles.featureGrid}>
               <div className={styles.featureTile} data-spotlight-tile="">
@@ -286,7 +284,7 @@ export default function Home() {
       <section className={styles.gridSection} aria-labelledby="service-title">
         <div className={styles.container}>
           <div className={styles.panel}>
-            <SectionHeading title="Services" titleId="service-title" href="/services/" action="View all services" />
+            <SectionHeading titleKey="home.services.title" titleId="service-title" href="/services/" actionKey="home.services.action" />
             {/* The services pin and stack as the page scrolls, so the row becomes
                 one long editorial column instead of three cards side by side. */}
             <ScrollStack
@@ -312,7 +310,7 @@ export default function Home() {
       <section className={styles.gridSection} aria-labelledby="practice-title">
         <div className={styles.container}>
           <div className={styles.panel}>
-            <SectionHeading title="How we work" titleId="practice-title" href="/shuroq-way/" action="The Shuroq Way" />
+            <SectionHeading titleKey="home.practice.title" titleId="practice-title" href="/shuroq-way/" actionKey="home.practice.action" />
             <div className={styles.cardGrid}>
               {practiceCards.map((card) => (
                 <CardTile key={card.image} card={card} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" />
@@ -325,7 +323,7 @@ export default function Home() {
       <section className={styles.gridSection} aria-labelledby="engagement-title">
         <div className={styles.container}>
           <div className={styles.panel}>
-            <SectionHeading title="Ways to work with Shuroq" titleId="engagement-title" href="/about/" action="Meet Shuroq" />
+            <SectionHeading titleKey="home.engagement.title" titleId="engagement-title" href="/about/" actionKey="home.engagement.action" />
             <div className={styles.cardGrid}>
               {engagementCards.map((card) => (
                 <CardTile key={card.image} card={card} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw" />
@@ -338,9 +336,11 @@ export default function Home() {
       <section className={styles.ctaSection}>
         <div className={styles.container}>
           <div className={styles.ctaCard}>
-            <h2>Get started with Shuroq</h2>
-            <p>Tell us what is slowing you down. We will tell you what we would do about it.</p>
-            <Link href="/contact/">Talk with our team <span aria-hidden="true">↗</span></Link>
+            <Translated as="h2" k="home.cta.title" />
+            <Translated as="p" k="home.cta.body" />
+            <Link href="/contact/">
+              <Translated k="home.cta.action" /> <span aria-hidden="true">↗</span>
+            </Link>
           </div>
         </div>
       </section>

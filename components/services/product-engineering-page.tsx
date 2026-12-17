@@ -33,25 +33,26 @@ const serviceTints = [
  * of commitments. It deliberately shares no section layout with /cloud-native
  * beyond the site-wide hero, dividers, marquee and closing band.
  */
-export function ProductEngineeringPage() {
+export function ProductEngineeringPage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main>
-      <ServiceHero {...productHero} />
+      <ServiceHero {...productHero} tr={translate} />
 
       {/* Overview — sticky heading, expandable copy. */}
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">{productOverview.title}</h2>
+            <h2 className="section-title">{translate(productOverview.title)}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              {productOverview.lead}
+              {translate(productOverview.lead)}
             </p>
           </div>
           <div className="arc-industry-tokens">
-            <ExpandableText lines={4}>
+            <ExpandableText lines={4} moreLabel={translate("Read more")} lessLabel={translate("Show less")}>
               {productOverview.paragraphs.map((paragraph) => (
                 <p key={paragraph} style={{ marginTop: 16 }}>
-                  {paragraph}
+                  {translate(paragraph)}
                 </p>
               ))}
             </ExpandableText>
@@ -68,10 +69,9 @@ export function ProductEngineeringPage() {
       >
         <div className="container">
           <div className="grid-2" style={{ alignItems: "end" }}>
-            <h2 className="section-title">What we build</h2>
+            <h2 className="section-title">{translate("What we build")}</h2>
             <p className="body-lg" style={{ color: "var(--muted)" }}>
-              Six practices, one engineering standard. Each one has a clear
-              boundary and a measurable result.
+              {translate("Six practices, one engineering standard. Each one has a clear boundary and a measurable result.")}
             </p>
           </div>
 
@@ -93,10 +93,10 @@ export function ProductEngineeringPage() {
                     </span>
                   </div>
                   <h3 className={`subheading ${styles.serviceTitle}`}>
-                    {service.title}
+                    {translate(service.title)}
                   </h3>
                   <p className={styles.serviceText}>
-                    {service.text}
+                    {translate(service.text)}
                   </p>
                 </article>
               );
@@ -111,9 +111,9 @@ export function ProductEngineeringPage() {
       <section className="section">
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">How an engagement runs</h2>
+            <h2 className="section-title">{translate("How an engagement runs")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              Four steps, in order. Open the one you want to read.
+              {translate("Four steps, in order. Open the one you want to read.")}
             </p>
           </div>
           <div
@@ -127,8 +127,8 @@ export function ProductEngineeringPage() {
               defaultOpen={-1}
               size="lg"
               items={productProcess.map((step) => ({
-                title: step.title,
-                content: step.content,
+                title: translate(step.title),
+                content: translate(step.content),
               }))}
             />
           </div>
@@ -146,9 +146,9 @@ export function ProductEngineeringPage() {
       >
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div>
-            <h2 className="section-title">Why teams work with us</h2>
+            <h2 className="section-title">{translate("Why teams work with us")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              A delivery model built around clarity and long-term ownership.
+              {translate("A delivery model built around clarity and long-term ownership.")}
             </p>
           </div>
           <div style={{ borderTop: "1px solid var(--border)" }}>
@@ -167,9 +167,9 @@ export function ProductEngineeringPage() {
                   0{i + 1}
                 </span>
                 <div>
-                  <h3 className="subheading">{item.title}</h3>
+                  <h3 className="subheading">{translate(item.title)}</h3>
                   <p style={{ marginTop: 8, color: "var(--muted)", lineHeight: 1.5 }}>
-                    {item.text}
+                    {translate(item.text)}
                   </p>
                 </div>
               </div>
@@ -193,8 +193,8 @@ export function ProductEngineeringPage() {
           } as CSSProperties}
         >
           <LogoMarquee
-            title={productStack.title}
-            description={productStack.description}
+            title={translate(productStack.title)}
+            description={translate(productStack.description)}
             brands={productStack.brands}
             tone="mono"
           />
@@ -203,7 +203,7 @@ export function ProductEngineeringPage() {
 
       <SectionDivider />
 
-      <ServiceClosing cta={productCta} crossLink={productCrossLink} />
+      <ServiceClosing cta={productCta} crossLink={productCrossLink} tr={translate} />
     </main>
   );
 }

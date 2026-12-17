@@ -39,6 +39,16 @@ export interface RidgelineProps {
   defaultActive?: string | null;
   onActiveChange?: (id: string | null) => void;
   emptyLabel?: string;
+  /** Accessible table headings. */
+  tableLabels?: {
+    series?: string;
+    median?: string;
+    firstQuartile?: string;
+    thirdQuartile?: string;
+    lowest?: string;
+    highest?: string;
+    count?: string;
+  };
   ref?: Ref<HTMLElement>;
   className?: string;
 }
@@ -106,7 +116,17 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function Ridgeline({ series, label, unit = "", formatValue, domain, overlap = 2.4, rowHeight = 30, bandwidth, tint = true, palette, active, defaultActive = null, onActiveChange, emptyLabel = "No data yet", ref, className }: RidgelineProps) {
+export function Ridgeline({ series, label, unit = "", formatValue, domain, overlap = 2.4, rowHeight = 30, bandwidth, tint = true, palette, active, defaultActive = null, onActiveChange, emptyLabel = "No data yet", tableLabels, ref, className }: RidgelineProps) {
+  const th = {
+    series: "Series",
+    median: "Median",
+    firstQuartile: "First quartile",
+    thirdQuartile: "Third quartile",
+    lowest: "Lowest",
+    highest: "Highest",
+    count: "Count",
+    ...tableLabels,
+  };
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -353,7 +373,7 @@ export function Ridgeline({ series, label, unit = "", formatValue, domain, overl
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeSeries ? `${describe(activeSeries)}${reading ? `. ${percent.format(reading.below)} at or below ${format(reading.value)}` : ""}` : ""}</p>
     {!empty && <div className={styles.srOnly}><table>
       <caption>{label}</caption>
-      <thead><tr><th scope="col">Series</th><th scope="col">Median</th><th scope="col">First quartile</th><th scope="col">Third quartile</th><th scope="col">Lowest</th><th scope="col">Highest</th><th scope="col">Count</th></tr></thead>
+      <thead><tr><th scope="col">{th.series}</th><th scope="col">{th.median}</th><th scope="col">{th.firstQuartile}</th><th scope="col">{th.thirdQuartile}</th><th scope="col">{th.lowest}</th><th scope="col">{th.highest}</th><th scope="col">{th.count}</th></tr></thead>
       <tbody>{series.map(entry => { const s = model.stats.get(entry.id)!; return <tr key={entry.id}><th scope="row">{entry.label}</th><td>{format(s.median)}</td><td>{format(s.q1)}</td><td>{format(s.q3)}</td><td>{format(s.min)}</td><td>{format(s.max)}</td><td>{s.n}</td></tr>; })}</tbody>
     </table></div>}
   </figure>;

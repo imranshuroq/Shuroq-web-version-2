@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import SkillRubricsPage from "@/components/resources/skill-rubrics-page";
+import SkillRubricsBody from "./skill-rubrics-body";
 
 export const metadata: Metadata = {
   title: "Skill Rubrics · Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Role-based cloud-native skill rubrics for SRE, platform engineers, Kubernetes engineers and DevOps engineers — hire, evaluate and grow with clear proficiency levels.",
 };
 
-export default function SkillRubricsRoute() {
-  return <SkillRubricsPage />;
+export default function Page() {
+  return <SkillRubricsBody />;
 }

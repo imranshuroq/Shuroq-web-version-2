@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 
-import BlogArticlePage from "@/components/resources/blog-article-page";
-import { blogArticles } from "@/components/resources/blogs-content";
-
-const post = blogArticles[2];
-const related = blogArticles.filter((article) => article.slug !== post.slug);
+import SiteReliabilityEngineeringInPracticeBody from "./site-reliability-engineering-in-practice-body";
 
 export const metadata: Metadata = {
-  title: `${post.title} · Shuroq`,
-  description: post.excerpt,
+  title: "Site Reliability Engineering in Practice · Shuroq",
+  description: "Ensuring reliability, scalability, and performance at scale with proven SRE principles.",
 };
 
 export default function ArticleRoute() {
-  return <BlogArticlePage post={post} related={related} />;
+  return <SiteReliabilityEngineeringInPracticeBody />;
 }

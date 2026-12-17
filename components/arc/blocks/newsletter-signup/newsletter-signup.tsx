@@ -33,6 +33,8 @@ export interface NewsletterSignupProps {
   readers?: { count: number; faces: string[] } | null;
   /** The issue stack. On success the upcoming issue, addressed to the new reader, lands on top. Pass null for a form without the stack. */
   publication?: NewsletterPublication | null;
+  /** Translator for the signup chrome. */
+  translate?: (text: string) => string;
   /** Called with a valid, trimmed email. Reject to show an error and keep the email; resolve to show the success state. */
   onSubscribe?: (email: string) => void | Promise<void>;
   className?: string;
@@ -52,10 +54,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /** How far each issue behind the front one peeks out above it. */
 const STEP = 12;
 
-function validate(value: string): Problem | null {
+function validate(value: string, tr: (text: string) => string): Problem | null {
   const email = value.trim();
-  if (!email) return { kind: "invalid", text: MESSAGES.empty };
-  if (!EMAIL.test(email)) return { kind: "invalid", text: MESSAGES.format };
+  if (!email) return { kind: "invalid", text: tr(MESSAGES.empty) };
+  if (!EMAIL.test(email)) return { kind: "invalid", text: tr(MESSAGES.format) };
   return null;
 }
 
@@ -174,6 +176,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
   description,
   placeholder = "you@company.com",
   buttonLabel = "Subscribe",
+  translate = (text: string) => text,
   privacyNote = newsletterCopy.privacy,
   privacyLink = newsletterCopy.privacyLink,
   readers = newsletterReaders,
@@ -194,6 +197,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
   const refocus = useRef(false);
   const [pill, animatePill] = useAnimate<HTMLDivElement>();
   const copy = newsletterCopy[variant];
+  const tr = translate;
 
   useEffect(() => {
     if (phase === "idle" && refocus.current) { refocus.current = false; input.current?.focus(); }
@@ -209,7 +213,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
     event.preventDefault();
     if (busy.current || phase !== "idle") return;
     setTried(true);
-    const found = validate(email);
+    const found = validate(email, tr);
     setProblem(found);
     if (found) { shake(); input.current?.focus(); return; }
     const value = email.trim();
@@ -221,7 +225,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
       setPhase("done");
     } catch {
       setPhase("idle");
-      setProblem({ kind: "failed", text: MESSAGES.failed });
+      setProblem({ kind: "failed", text: tr(MESSAGES.failed) });
       shake();
     } finally {
       busy.current = false;
@@ -242,18 +246,18 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
   const labelKey = done ? "done" : sending ? "sending" : problem?.kind === "failed" ? "retry" : "idle";
   const labels: Record<string, ReactNode> = {
     idle: <>{buttonLabel}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>,
-    retry: <>Try again<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>,
-    sending: <><span className={styles.spinner} aria-hidden="true" />Subscribing</>,
-    done: <><span className={styles.check} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : .34, ease: enter, delay: .12 }} /></svg></span>Subscribed</>,
+    retry: <>{tr("Try again")}<ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" /></>,
+    sending: <><span className={styles.spinner} aria-hidden="true" />{tr("Subscribing")}</>,
+    done: <><span className={styles.check} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : .34, ease: enter, delay: .12 }} /></svg></span>{tr("Subscribed")}</>,
   };
 
-  const doneText = "Check your inbox to confirm.";
+  const doneText = tr("Check your inbox to confirm.");
   const note = <>{privacyNote}{privacyLink && <> <a className={styles.link} href={withBasePath(privacyLink.href)}>{privacyLink.label}</a></>}</>;
   // Plain copies of the note and the confirmation, used only to reserve the line's height.
-  const measures = [<>{privacyNote}{privacyLink && ` ${privacyLink.label}`}</>, `${doneText} Use a different email`, MESSAGES.empty, MESSAGES.format, MESSAGES.failed];
-  const form = <form className={styles.form} onSubmit={submit} noValidate aria-label={title ?? copy.title}>
+  const measures = [<>{privacyNote}{privacyLink && ` ${privacyLink.label}`}</>, `${doneText} ${tr("Use a different email")}`, tr(MESSAGES.empty), tr(MESSAGES.format), tr(MESSAGES.failed)];
+  const form = <form className={styles.form} onSubmit={submit} noValidate aria-label={title ?? tr(copy.title)}>
     <motion.div ref={pill} className={styles.pill} data-invalid={problem ? "" : undefined} data-done={done ? "" : undefined}>
-      <label htmlFor={`${id}-email`} className={styles.srOnly}>Email address</label>
+      <label htmlFor={`${id}-email`} className={styles.srOnly}>{tr("Email address")}</label>
       <input
         ref={input}
         id={`${id}-email`}
@@ -270,8 +274,8 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
         readOnly={phase !== "idle"}
         aria-invalid={problem?.kind === "invalid" ? true : undefined}
         aria-describedby={messageId}
-        onBlur={() => { if (email.trim() && !tried && phase === "idle") { setTried(true); setProblem(validate(email)); } }}
-        onChange={event => { setEmail(event.target.value); if (tried) setProblem(validate(event.target.value)); else if (problem) setProblem(null); }}
+        onBlur={() => { if (email.trim() && !tried && phase === "idle") { setTried(true); setProblem(validate(email, tr)); } }}
+        onChange={event => { setEmail(event.target.value); if (tried) setProblem(validate(event.target.value, tr)); else if (problem) setProblem(null); }}
       />
       <motion.button
         type={done ? "button" : "submit"}
@@ -284,7 +288,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
         transition={motionTokens.spring.snappy}
       >
         <span className={styles.labels}>
-          {Object.keys(labels).map(key => <span key={key} className={styles.sizer} aria-hidden="true">{key === "done" ? <><span className={styles.check} />Subscribed</> : labels[key]}</span>)}
+          {Object.keys(labels).map(key => <span key={key} className={styles.sizer} aria-hidden="true">{key === "done" ? <><span className={styles.check} />{tr("Subscribed")}</> : labels[key]}</span>)}
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span key={labelKey} className={styles.label} initial={reduced ? fadeIn : swapIn} animate={swapShown} exit={reduced ? fadeOut : swapOut} transition={{ duration: reduced ? motionTokens.duration.instant : motionTokens.duration.standard, ease: enter }}>
               {labels[labelKey]}
@@ -299,7 +303,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
       <Swap id={problem ? `problem-${problem.text}` : done ? "done" : "note"} reduced={reduced} className={styles.messageLive} live="polite">
         <p id={messageId} className={styles.note} data-tone={problem ? "error" : done ? "success" : undefined} role={problem ? "alert" : undefined}>
           {problem?.text ?? (done
-            ? <>{doneText}<span className={styles.srOnly}> The link went to {sentTo}.</span> <button ref={again} type="button" className={styles.textButton} onClick={reset}>Use a different email</button></>
+            ? <>{doneText}<span className={styles.srOnly}> {tr("The link went to")} {sentTo}.</span> <button ref={again} type="button" className={styles.textButton} onClick={reset}>{tr("Use a different email")}</button></>
             : note)}
         </p>
       </Swap>
@@ -317,7 +321,7 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
           <IssueStack publication={publication} delivered={done} to={sentTo} reduced={reduced} compact />
         </div>}
         <div className={styles.cardBody}>
-          <h2 id={`${id}-title`} className={styles.cardTitle}>{title ?? copy.title}</h2>
+          <h2 id={`${id}-title`} className={styles.cardTitle}>{title ?? tr(copy.title)}</h2>
           <p className={styles.description}>{description ?? copy.description}</p>
           {form}
           {readers && <Readers readers={readers} done={done} reduced={reduced} />}
@@ -330,8 +334,8 @@ export const NewsletterSignup = forwardRef<HTMLElement, NewsletterSignupProps>(f
   return <section ref={ref} className={root} data-variant="inline" data-aside={publication || readers ? "" : undefined} aria-labelledby={`${id}-title`}>
     <div className={styles.inline}>
       <div className={styles.intro}>
-        <h2 id={`${id}-title`} className={styles.title}>{title ?? copy.title}</h2>
-        <p className={styles.description}>{description ?? copy.description}</p>
+        <h2 id={`${id}-title`} className={styles.title}>{title ?? tr(copy.title)}</h2>
+        <p className={styles.description}>{description ?? tr(copy.description)}</p>
         {form}
       </div>
       {(publication || readers) && <div className={styles.aside}>

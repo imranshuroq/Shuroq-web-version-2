@@ -19,11 +19,14 @@ export function ServiceHero({
   eyebrow,
   headline,
   lead,
+  tr,
 }: {
   eyebrow: string;
   headline: string;
   lead: string;
+  tr?: (text: string) => string;
 }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <>
       <SiteNav />
@@ -44,10 +47,10 @@ export function ServiceHero({
               textTransform: "uppercase",
             }}
           >
-            {eyebrow}
+            {translate(eyebrow)}
           </p>
           <h1 className="hero-headline" style={{ marginTop: 16 }}>
-            <span className="hero-headline-text">{headline}</span>
+            <span className="hero-headline-text">{translate(headline)}</span>
           </h1>
           <p
             style={{
@@ -58,14 +61,14 @@ export function ServiceHero({
               lineHeight: 1.5,
             }}
           >
-            {lead}
+            {translate(lead)}
           </p>
           <div className="action-row">
             <a href="#services" className="btn btn-pill btn-white">
-              What we do
+              {translate("What we do")}
             </a>
             <a href={withBasePath("/contact/")} className="btn btn-pill btn-glass-light">
-              Talk to us
+              {translate("Talk to us")}
             </a>
           </div>
         </div>
@@ -78,10 +81,19 @@ export function ServiceHero({
 export function ServiceClosing({
   crossLink,
   cta,
+  tr,
 }: {
   crossLink: { eyebrow: string; title: string; text: string; href: string };
   cta: { title: string; text: string };
+  tr?: (text: string) => string;
 }) {
+  const translate = tr ?? ((value: string) => value);
+  const columns = footerColumns.map((column) => ({
+    ...column,
+    title: translate(column.title),
+    links: column.links.map((link) => ({ ...link, label: translate(link.label) })),
+  }));
+  const legal = footerLegal.map((link) => ({ ...link, label: translate(link.label) }));
   return (
     <>
       <section className="section">
@@ -96,10 +108,10 @@ export function ServiceClosing({
                 textTransform: "uppercase",
               }}
             >
-              {crossLink.eyebrow}
+              {translate(crossLink.eyebrow)}
             </p>
             <h2 className="section-title" style={{ marginTop: 16 }}>
-              Keep exploring
+              {translate("Keep exploring")}
             </h2>
           </div>
           <a
@@ -118,10 +130,10 @@ export function ServiceClosing({
           >
             <span>
               <span className="subheading" style={{ display: "block" }}>
-                {crossLink.title}
+                {translate(crossLink.title)}
               </span>
               <span style={{ display: "block", marginTop: 8, color: "var(--muted)" }}>
-                {crossLink.text}
+                {translate(crossLink.text)}
               </span>
             </span>
             <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden="true" />
@@ -135,14 +147,14 @@ export function ServiceClosing({
       >
         <div className="container">
           <h2 className="section-title" style={{ color: "var(--bg)" }}>
-            {cta.title}
+            {translate(cta.title)}
           </h2>
           <p className="body-lg" style={{ marginTop: 16, color: "color-mix(in srgb, var(--bg) 70%, transparent)" }}>
-            {cta.text}
+            {translate(cta.text)}
           </p>
           <div style={{ marginTop: 32 }}>
             <a href={withBasePath("/contact/")} className="btn btn-pill btn-white">
-              Contact Us
+              {translate("Contact Us")}
             </a>
           </div>
         </div>
@@ -151,9 +163,9 @@ export function ServiceClosing({
       <SiteFooter
         className="site-footer-inverted"
         brand={{ name: "Shuroq", href: "/", mark: footerBrandMark }}
-        tagline="Technology Services & Digital Engineering Company. Empowering businesses with cutting-edge technology solutions."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Empowering businesses with cutting-edge technology solutions.")}
+        columns={columns}
+        legal={legal}
         socials={footerSocials}
         newsletter={null}
         status={null}
@@ -162,7 +174,7 @@ export function ServiceClosing({
 
       <section
         className="relative h-[68vh] min-h-[520px] w-full overflow-hidden"
-        aria-label="Shuroq closing footer"
+        aria-label={translate("Shuroq closing footer")}
       >
         <AnimatedFooter
           headingLines={["Shuroq"]}

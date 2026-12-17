@@ -17,12 +17,15 @@ import {
   MotionNavigationMenuTrigger,
 } from "@/components/unlumen-ui/motion-navigation-menu";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
-import { BrandLockup } from "@/components/brand/brand";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ThemeSwitch, type ThemeSwitchVariant } from "@/components/arc/theme-switch/theme-switch";
 import { useBackdropTone } from "@/hooks/use-backdrop-tone";
+import { useLanguage } from "@/components/i18n/language-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export default function SiteNav() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const navRef = React.useRef<HTMLDivElement>(null);
   // next-themes only knows the stored theme after hydration. Render the
   // default (dark) on the server and on the first client frame so the switch
@@ -117,60 +120,61 @@ export default function SiteNav() {
     void transition.finished.then(clear, clear);
   };
 
+  /* The About Us menu. Contact Us lives under Resources instead, since it is
+     the way into a conversation rather than a page about the company. */
   const companyLinks = [
-    { href: "/about/", label: "About Us" },
-    { href: "/careers/", label: "Careers" },
-    { href: "/shuroq-way/", label: "The Shuroq Way" },
-    { href: "/contact/", label: "Contact Us" },
+    { href: "/about/", label: t("nav.aboutus") },
+    { href: "/careers/", label: t("nav.careers") },
+    { href: "/shuroq-way/", label: t("nav.shuroqway") },
   ];
 
   const serviceGroups = [
     {
-      title: "SERVICES",
+      title: t("nav.group.services"),
       links: [
-        { href: "/services/", label: "All Services" },
-        { href: "/cutting-edge", label: "Cutting Edge" },
-        { href: "/assurance/", label: "Assurance" },
-        { href: "/automate", label: "Automate" },
-        { href: "/data-analytics/", label: "Data Analytics" },
+        { href: "/services/", label: t("nav.allservices") },
+        { href: "/cutting-edge", label: t("nav.cuttingedge") },
+        { href: "/assurance/", label: t("nav.assurance") },
+        { href: "/automate", label: t("nav.automate") },
+        { href: "/data-analytics/", label: t("nav.dataanalytics") },
       ],
     },
     {
-      title: "INDUSTRIES",
+      title: t("nav.group.industries"),
       links: [
-        { href: "/industries/", label: "Industries" },
-        { href: "/industries/telecom/", label: "Telecom" },
-        { href: "/industries/automotive/", label: "Automotive" },
-        { href: "/industries/bfsi/", label: "BFSI" },
-        { href: "/industries/healthcare/", label: "Healthcare" },
-        { href: "/industries/finance/", label: "Finance" },
+        { href: "/industries/", label: t("nav.industries") },
+        { href: "/industries/telecom/", label: t("nav.telecom") },
+        { href: "/industries/automotive/", label: t("nav.automotive") },
+        { href: "/industries/bfsi/", label: t("nav.bfsi") },
+        { href: "/industries/healthcare/", label: t("nav.healthcare") },
+        { href: "/industries/finance/", label: t("nav.finance") },
       ],
     },
     {
-      title: "PRODUCT ENGINEERING",
+      title: t("nav.group.productengineering"),
       links: [
-        { href: "/product-engineering/", label: "Product Engineering Services" },
-        { href: "/cloud-native/", label: "Cloud Native Product Development" },
+        { href: "/product-engineering/", label: t("nav.productengineering") },
+        { href: "/cloud-native/", label: t("nav.cloudnative") },
       ],
     },
     {
-      title: "PLATFORM ENGINEERING",
+      title: t("nav.group.platformengineering"),
       links: [
-        { href: "/platformengineering/", label: "Platform Engineering" },
-        { href: "/ci-cd-dev/", label: "CI/CD & Dev Experience" },
+        { href: "/platformengineering/", label: t("nav.platformengineering") },
+        { href: "/ci-cd-dev/", label: t("nav.cicddev") },
       ],
     },
     {
-      title: "SITE RELIABILITY ENGINEERING",
+      title: t("nav.group.sre"),
       links: [
-        { href: "/sre-consultancy/", label: "SRE Consultancy" },
+        { href: "/sre-consultancy/", label: t("nav.sreconsultancy") },
       ],
     },
     {
-      title: "OBSERVABILITY & DEVSECOPS",
+      title: t("nav.group.observability"),
       links: [
-        { href: "/devsec-ops/", label: "DevSecOps" },
-        { href: "/observability-consult/", label: "Observability" },
+        { href: "/devsec-ops/", label: t("nav.devsecops") },
+        { href: "/observability-consult/", label: t("nav.observability") },
       ],
     },
   ];
@@ -179,15 +183,18 @@ export default function SiteNav() {
      one here: Shuroqx and Nizam still carry the pages they were launched
      with, and Rise has its own. */
   const marketplaceLinks = [
-    { href: "/botkube", label: "Shuroqx - An AI Market Place" },
-    { href: "/kubernetes-services", label: "Nizam - AI EMS" },
-    { href: "/rise", label: "Rise - Market Mind app" },
+    { href: "/botkube", label: t("nav.shuroqx") },
+    { href: "/kubernetes-services", label: t("nav.nizam") },
+    { href: "/rise", label: t("nav.rise") },
   ];
 
+  /* Blogs, events and rubrics, with Contact Us at the end: it is the way
+     into a conversation with the team. */
   const resourcesLinks = [
-    { href: "/blogs", label: "Blogs" },
-    { href: "/events", label: "Events" },
-    { href: "/skill-rubrics", label: "Skill Rubrics" },
+    { href: "/blogs", label: t("nav.blogs") },
+    { href: "/events", label: t("nav.events") },
+    { href: "/skill-rubrics", label: t("nav.skillrubrics") },
+    { href: "/contact/", label: t("nav.contact") },
   ];
 
   return (
@@ -222,13 +229,13 @@ export default function SiteNav() {
                   href="/"
                   className="inline-flex h-9 items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-neutral-900 hover:text-neutral-900 focus:text-neutral-900"
                 >
-                  Home
+                  {t("nav.home")}
                 </MotionNavigationMenuLink>
               </MotionNavigationMenuItem>
 
               {/* About Us */}
               <MotionNavigationMenuItem value="about">
-                <MotionNavigationMenuTrigger>About Us</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuTrigger>{t("nav.aboutus")}</MotionNavigationMenuTrigger>
                 <MotionNavigationMenuContent>
                   <div className="nav-menu-column">
                     {companyLinks.map((l) => (
@@ -242,7 +249,7 @@ export default function SiteNav() {
 
               {/* Services */}
               <MotionNavigationMenuItem value="services">
-                <MotionNavigationMenuTrigger>Services</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuTrigger>{t("nav.services")}</MotionNavigationMenuTrigger>
                 <MotionNavigationMenuContent>
                   <div className="nav-services-grid">
                     {serviceGroups.map((g) => (
@@ -263,7 +270,7 @@ export default function SiteNav() {
 
               {/* Products (formerly Marketplace) */}
               <MotionNavigationMenuItem value="marketplace">
-                <MotionNavigationMenuTrigger>Products</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuTrigger>{t("nav.products")}</MotionNavigationMenuTrigger>
                 <MotionNavigationMenuContent>
                   <div className="nav-menu-column">
                     {marketplaceLinks.map((l) => (
@@ -277,7 +284,7 @@ export default function SiteNav() {
 
               {/* Resources */}
               <MotionNavigationMenuItem value="resources">
-                <MotionNavigationMenuTrigger>Resources</MotionNavigationMenuTrigger>
+                <MotionNavigationMenuTrigger>{t("nav.resources")}</MotionNavigationMenuTrigger>
                 <MotionNavigationMenuContent>
                   <div className="nav-menu-column">
                     {resourcesLinks.map((l) => (
@@ -293,8 +300,12 @@ export default function SiteNav() {
           </MotionNavigationMenu>
         </div>
 
-        {/* Right side: social + theme + lang + mobile */}
+        {/* Right side: language + theme + mobile */}
         <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, justifyContent: "flex-end" }}>
+          <span className="nav-language-toggle">
+            <LanguageSwitcher variant="bar" />
+          </span>
+
           <span className="nav-theme-toggle">
             <ThemeSwitch
               theme={theme}
@@ -307,7 +318,7 @@ export default function SiteNav() {
           <button
             className="mobile-menu-btn lg:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
@@ -331,12 +342,12 @@ export default function SiteNav() {
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="mobile-menu-inner">
-              <Link href="/" className="mobile-menu-link mobile-menu-item">Home</Link>
+              <Link href="/" className="mobile-menu-link mobile-menu-item">{t("nav.home")}</Link>
 
               {/* About Us */}
               <MobileMenuSection
                 id="about"
-                label="About Us"
+                label={t("nav.aboutus")}
                 open={mobileSection === "about"}
                 onToggle={() => toggleMobileSection("about")}
               >
@@ -352,7 +363,7 @@ export default function SiteNav() {
               {/* Services */}
               <MobileMenuSection
                 id="services"
-                label="Services"
+                label={t("nav.services")}
                 open={mobileSection === "services"}
                 onToggle={() => toggleMobileSection("services")}
               >
@@ -373,7 +384,7 @@ export default function SiteNav() {
               {/* Products (formerly Marketplace) */}
               <MobileMenuSection
                 id="marketplace"
-                label="Products"
+                label={t("nav.products")}
                 open={mobileSection === "marketplace"}
                 onToggle={() => toggleMobileSection("marketplace")}
               >
@@ -389,7 +400,7 @@ export default function SiteNav() {
               {/* Resources */}
               <MobileMenuSection
                 id="resources"
-                label="Resources"
+                label={t("nav.resources")}
                 open={mobileSection === "resources"}
                 onToggle={() => toggleMobileSection("resources")}
               >
@@ -401,6 +412,12 @@ export default function SiteNav() {
                   ))}
                 </div>
               </MobileMenuSection>
+
+              {/* The language picker sits at the foot of the menu, under
+                  Contact Us in Resources. */}
+              <div className="mobile-menu-language">
+                <LanguageSwitcher variant="menu" />
+              </div>
             </div>
           </motion.div>
         )}

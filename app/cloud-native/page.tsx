@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { CloudNativePage } from "@/components/services/cloud-native-page";
+import CloudNativeBody from "./cloud-native-body";
 
 export const metadata: Metadata = {
   title: "Cloud Native Product Development — Shuroq",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <CloudNativePage />;
+  return <CloudNativeBody />;
 }

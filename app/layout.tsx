@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { LanguageProvider } from "@/components/i18n/language-provider";
+import { languageScript } from "@/components/i18n/language-script";
 import { Agentation } from "agentation";
 
 export const metadata: Metadata = {
@@ -18,17 +20,24 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full antialiased">
+    /* The language is a browser preference, so the server always sends `en`.
+       The inline script below puts the stored choice on <html> before the
+       first paint; suppressHydrationWarning covers the difference between
+       the two. */
+    <html lang="en" dir="ltr" suppressHydrationWarning className="h-full antialiased">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: languageScript }} />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
       </head>
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
-          <SmoothScroll />
-          {children}
-          {process.env.NODE_ENV === "development" && (
-            <Agentation endpoint="http://localhost:4747" />
-          )}
+          <LanguageProvider>
+            <SmoothScroll />
+            {children}
+            {process.env.NODE_ENV === "development" && (
+              <Agentation endpoint="http://localhost:4747" />
+            )}
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -16,32 +16,32 @@ import type { PlatformServiceData } from "./platform-service-content";
 import { ServiceSections } from "./service-sections";
 import styles from "./platform-service-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
-    title: "Services",
+    title: tr("Services"),
     links: [
-      { label: "All services", href: "/services/" },
-      { label: "Platform Engineering", href: "/platformengineering/" },
-      { label: "CI/CD & Dev Experience", href: "/ci-cd-dev/" },
-      { label: "SRE Consultancy", href: "/sre-consultancy/" },
-      { label: "DevSecOps", href: "/devsec-ops/" },
-      { label: "Observability", href: "/observability-consult/" },
+      { label: tr("All services"), href: "/services/" },
+      { label: tr("Platform Engineering"), href: "/platformengineering/" },
+      { label: tr("CI/CD & Dev Experience"), href: "/ci-cd-dev/" },
+      { label: tr("SRE Consultancy"), href: "/sre-consultancy/" },
+      { label: tr("DevSecOps"), href: "/devsec-ops/" },
+      { label: tr("Observability"), href: "/observability-consult/" },
     ],
   },
   {
-    title: "Company",
+    title: tr("Company"),
     links: [
-      { label: "About Us", href: "/about/" },
-      { label: "Careers", href: "/careers/" },
-      { label: "The Shuroq Way", href: "/shuroq-way/" },
-      { label: "Contact Us", href: "/contact/" },
+      { label: tr("About Us"), href: "/about/" },
+      { label: tr("Careers"), href: "/careers/" },
+      { label: tr("The Shuroq Way"), href: "/shuroq-way/" },
+      { label: tr("Contact Us"), href: "/contact/" },
     ],
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
-  { label: "Privacy", href: "/privacy/" },
-  { label: "Terms", href: "/terms/" },
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
+  { label: tr("Privacy"), href: "/privacy/" },
+  { label: tr("Terms"), href: "/terms/" },
 ];
 
 /**
@@ -49,18 +49,17 @@ const footerLegal: SiteFooterLink[] = [
  * picture, some with the pipeline itself, one with the type alone — so the
  * pages are told apart before anything is read.
  */
-function ServiceHero({ service }: { service: PlatformServiceData }) {
+function ServiceHero({ service, tr }: { service: PlatformServiceData; tr: (text: string) => string }) {
   const copy = (
     <div className={styles.heroCopy}>
-      <p className={styles.eyebrow}>{service.eyebrow}</p>
-      <h1 id={`${service.slug}-title`}>{service.title}</h1>
-      <p className={styles.heroLead}>{service.subtitle}</p>
+      <p className={styles.eyebrow}>{tr(service.eyebrow)}</p>
+      <h1 id={`${service.slug}-title`}>{tr(service.title)}</h1>
+      <p className={styles.heroLead}>{tr(service.subtitle)}</p>
       <div className={styles.heroActions}>
         <Link href="/contact/" className="btn btn-pill btn-black">
-          Talk to our team
+          {tr("Talk to our team")}
         </Link>
-        <Link href="/services/" className={styles.backLink}>
-          All services <span aria-hidden="true">↗</span>
+        <Link href="/services/" className={styles.backLink}>{tr("All services")} <span aria-hidden="true">↗</span>
         </Link>
       </div>
     </div>
@@ -70,7 +69,7 @@ function ServiceHero({ service }: { service: PlatformServiceData }) {
     <figure className={styles.heroArtwork}>
       <Image
         src={service.image}
-        alt={service.imageAlt}
+        alt={tr(service.imageAlt)}
         width={768}
         height={960}
         priority
@@ -152,9 +151,14 @@ function ServiceHero({ service }: { service: PlatformServiceData }) {
 
 export default function PlatformServicePage({
   service,
+  tr,
+  locale,
 }: {
   service: PlatformServiceData;
+  tr?: (text: string) => string;
+  locale?: string;
 }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main
       className={`${styles.page} arc-industry-tokens arc-service-tokens`}
@@ -162,23 +166,23 @@ export default function PlatformServicePage({
     >
       <SiteNav />
 
-      <ServiceHero service={service} />
+      <ServiceHero service={service} tr={translate} />
 
-      <ServiceSections service={service} />
+      <ServiceSections service={service} tr={translate} locale={locale} />
 
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

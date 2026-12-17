@@ -26,6 +26,13 @@ export interface BarChartProps {
   unit?: string;
   /** Headline label at rest, above the average. */
   averageLabel?: string;
+  /** Short prefix on the average callout, such as "Avg". */
+  averageShortLabel?: string;
+  /** Words used in the assistive summary for the extreme bars. */
+  highestLabel?: string;
+  lowestLabel?: string;
+  /** Wording between the chart name and the category in the scrubber label. */
+  exploreLabel?: string;
   /** Headline label while a bar is scrubbed. */
   valueLabel?: string;
   /** Header of the first column in the data table read by screen readers. */
@@ -230,7 +237,7 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 176, formatValue = value => grouped.format(value), color, accentColor }: BarChartProps) {
+export function BarChart({ data, label, period, unit = "", averageLabel = "Daily average", averageShortLabel = "Avg", highestLabel = "Highest", lowestLabel = "Lowest", exploreLabel = "explore by", valueLabel = "Total", categoryLabel = "Day", showAverage = true, height = 176, formatValue = value => grouped.format(value), color, accentColor }: BarChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const plot = useRef<HTMLDivElement>(null);
@@ -320,7 +327,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
 
   const cursorX = useTransform(() => Math.round(centerOf(frame, cursor.get())) + .5);
   const meanY = useTransform(() => Math.round(height - (mean.get() / scale.get()) * (height - TOP)) + .5);
-  const meanText = useTransform(() => `Avg ${formatValue(Math.round(mean.get()))}`);
+  const meanText = useTransform(() => `${averageShortLabel} ${formatValue(Math.round(mean.get()))}`);
 
   const pointAt = (clientX: number) => {
     const rect = plot.current?.getBoundingClientRect();
@@ -348,7 +355,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
   const valueText = reading ? `${reading.label}: ${formatValue(reading.value)}${suffix}` : "No data";
   const highest = data.reduce<BarChartDatum | null>((best, item) => !best || item.value > best.value ? item : best, null);
   const lowest = data.reduce<BarChartDatum | null>((best, item) => !best || item.value < best.value ? item : best, null);
-  const summary = `${label}, ${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.${highest ? ` Highest ${highest.label}, ${formatValue(highest.value)}${suffix}.` : ""}${lowest && lowest !== highest ? ` Lowest ${lowest.label}, ${formatValue(lowest.value)}${suffix}.` : ""}`;
+  const summary = `${label}, ${period}. ${averageLabel} ${formatValue(Math.round(average))}${suffix}.${highest ? ` ${highestLabel} ${highest.label}, ${formatValue(highest.value)}${suffix}.` : ""}${lowest && lowest !== highest ? ` ${lowestLabel} ${lowest.label}, ${formatValue(lowest.value)}${suffix}.` : ""}`;
   const shown = inView || reduced;
   const avoid = showAverage ? meanY : null;
 
@@ -385,7 +392,7 @@ export function BarChart({ data, label, period, unit = "", averageLabel = "Daily
         <span ref={measure} className={styles.measure}>{labelTexts.split("\n").filter(Boolean).map(text => <span key={text} data-text={text}>{text}</span>)}</span>
       </div>
       {/* The scrubber lies over the plot: hover or drag across it, or focus it and use the arrow keys. Vertical swipes still scroll the page. */}
-      <div className={styles.scrubber} role="slider" tabIndex={0} aria-label={`${label}, explore by ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
+      <div className={styles.scrubber} role="slider" tabIndex={0} aria-label={`${label}, ${exploreLabel} ${categoryLabel.toLowerCase()}`} aria-orientation="horizontal" aria-valuemin={1} aria-valuemax={Math.max(1, data.length)} aria-valuenow={(index ?? last) + 1} aria-valuetext={valueText}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }} onKeyDown={onKeyDown} onBlur={() => setActive(null)}
         onFocus={event => { if (event.currentTarget.matches(":focus-visible") && last >= 0) setActive(current => current ?? last); }} />
     </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ServiceDetailPage from "@/components/services/service-detail-page";
-import { serviceDetails } from "@/components/services/service-detail-content";
+
+import CuttingEdgeBody from "./cutting-edge-body";
 
 export const metadata: Metadata = {
   title: "Cutting Edge Digital Services — Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Modernize enterprise systems and build digital products, cloud services, and business platforms with Shuroq.",
 };
 
-export default function CuttingEdgePage() {
-  return <ServiceDetailPage service={serviceDetails["cutting-edge"]} />;
+export default function Page() {
+  return <CuttingEdgeBody />;
 }

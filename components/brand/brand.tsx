@@ -1,7 +1,6 @@
 import { withBasePath } from "@/lib/base-path";
 
 import Image from "next/image";
-import Link from "next/link";
 
 /**
  * Shuroq's full "Shuroq — Tech Redefined" lockup and sun/circuit icon.
@@ -58,11 +57,4 @@ export function BrandWordmark({
   );
 }
 
-/** Nav-bar brand: wordmark only, linked home. Sized by CSS for each breakpoint. */
-export function BrandLockup({ className = "" }: { className?: string }) {
-  return (
-    <Link href="/" className={`brand-lockup ${className}`.trim()} aria-label="Shuroq — home">
-      <BrandWordmark />
-    </Link>
-  );
-}
+

@@ -1,0 +1,319 @@
+"use client";
+
+import { useText } from "@/components/i18n/language-provider";
+import { careersCopy } from "@/components/i18n/pages/careers";
+
+import { withBasePath } from "@/lib/base-path";
+
+import { BrandIcon } from "@/components/brand/brand";
+import type { Metadata } from "next";
+import SiteNav from "@/components/nav/site-nav";
+import { FlareWord } from "@/components/hero/flare/flare-word";
+import { Carousel_001, type CarouselSlide } from "@/components/skiper/skiper47";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { OrganicCardSmall } from "@/components/ui/organic-card-small";
+import { AnimatedFooter } from "@/components/unlumen-ui/animated-footer";
+import {
+  SiteFooter,
+  type SiteFooterColumn,
+  type SiteFooterLink,
+} from "@/components/arc/blocks/site-footer/site-footer";
+
+
+
+const footerColumns: SiteFooterColumn[] = [
+  {
+    title: "Services",
+    links: [
+      { label: "Automation", href: "/automate" },
+      { label: "Data & Analytics", href: "/data-analytics/" },
+      { label: "Product Engineering", href: "/product-engineering/" },
+      { label: "DevSecOps", href: "/devsec-ops/" },
+      { label: "CI/CD & Dev Experience", href: "/ci-cd-dev/" },
+      { label: "SRE Consultancy", href: "/sre-consultancy/" },
+    ],
+  },
+  {
+    title: "Solutions",
+    links: [
+      { label: "Cloud Native", href: "/cloud-native/" },
+      { label: "Platform Engineering", href: "/platformengineering/" },
+      { label: "Kubernetes Services", href: "/kubernetes-services" },
+      { label: "Observability", href: "/observability-consult/" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About Us", href: "/about/" },
+      { label: "Careers", href: "/careers/" },
+      { label: "The Shuroq Way", href: "/shuroq-way/" },
+      { label: "Blogs", href: "/blogs" },
+      { label: "Events", href: "/events" },
+      { label: "Skill Rubrics", href: "/skill-rubrics" },
+      { label: "Contact Us", href: "/contact/" },
+    ],
+  },
+];
+
+const footerLegal: SiteFooterLink[] = [
+  { label: "Privacy", href: "/privacy/" },
+  { label: "Terms", href: "/terms/" },
+];
+
+const footerSocials: SiteFooterLink[] = [
+  { label: "Instagram", href: "https://instagram.com/shuroq_tech", external: true },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/shuroq/posts/?feedView=all",
+    external: true,
+  },
+];
+
+const footerBrandMark = <BrandIcon />;
+
+const whyWork: CarouselSlide[] = [
+  { src: withBasePath("/images/careers/career-1.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-2.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-3.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-4.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-5.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-6.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-7.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-8.png"), alt: "Life at Shuroq" },
+  { src: withBasePath("/images/careers/career-9.png"), alt: "Life at Shuroq" },
+];
+
+const steps = [
+  {
+    title: "Submit Application",
+    desc: "Send your resume and cover letter to our careers email with the position title in the subject line.",
+  },
+  {
+    title: "Initial Screening",
+    desc: "Our team reviews your application and assesses your fit for the position.",
+  },
+  {
+    title: "Technical Interview",
+    desc: "Technical assessment and interview with our team members.",
+  },
+  {
+    title: "Final Decision",
+    desc: "We will notify you of our decision and discuss next steps.",
+  },
+];
+
+/* Small centered hairline that closes each section. */
+function SectionDivider() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{ display: "flex", justifyContent: "center", padding: "24px 0" }}
+    >
+      <hr
+        style={{
+          width: 220,
+          margin: 0,
+          border: 0,
+          borderTop: "1px solid color-mix(in srgb, var(--fg) 14%, transparent)",
+        }}
+      />
+    </div>
+  );
+}
+
+export default function CareersBody() {
+  const tr = useText(careersCopy);
+  return (
+    <main>
+      <SiteNav />
+
+      {/* Hero — same black panel as home and about, with the floating ASCII word */}
+      <section
+        className="hero-gradient-bg hero-band"
+        style={{ marginTop: -80 }}
+      >
+        <div className="hero-ascii-word" aria-hidden>
+          <FlareWord />
+        </div>
+        <div className="container">
+          <h1 className="hero-headline">
+            <span className="hero-headline-text">{tr("Build your career with Shuroq")}</span>
+          </h1>
+          <p
+            style={{
+              color: "rgba(255,255,255,0.72)",
+              maxWidth: 560,
+              marginTop: 12,
+              fontSize: 16,
+              lineHeight: 1.5,
+            }}
+          >
+
+            {tr("A collaborative environment where talented professionals work on impactful projects, modern technologies, and scalable digital solutions.")}
+    </p>
+          <div className="action-row">
+            <a
+              href="mailto:hr-team@shuroq.com?subject=Application"
+              className="btn btn-pill btn-black"
+            >
+              {tr("Apply now")}
+            </a>
+            <a href={withBasePath("/about/")} className="btn btn-pill btn-glass-dark">
+
+              {tr("About Shuroq")}
+    </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Work With Shuroq — text on the left, perspective carousel on the right. */}
+      <section className="section" style={{ paddingBottom: 0 }}>
+        <div className="container grid-2" style={{ alignItems: "center" }}>
+          <div>
+            <h2 className="section-title">{tr("Why Work With Shuroq")}</h2>
+            <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
+
+              {tr("Drag through nine reasons people choose to build their careers here.")}
+    </p>
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <Carousel_001
+              images={whyWork.map((slide) => ({ ...slide, alt: tr(slide.alt) }))}
+              showPagination={true}
+              showNavigation={false}
+              loop={true}
+              autoplay={true}
+              spaceBetween={12}
+            />
+          </div>
+        </div>
+      </section>
+
+      <SectionDivider />
+
+      {/* Application Process — real ordered steps, numbers from a list, no icon chips */}
+      <section
+        className="section"
+        style={{
+          background: "color-mix(in srgb, var(--tint-sage) 28%, var(--bg))",
+        }}
+      >
+        <div className="container grid-2" style={{ alignItems: "start" }}>
+          <div className="sticky-col">
+            <h2 className="section-title">{tr("Application Process")}</h2>
+            <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
+
+              {tr("Four steps from application to decision.")}
+    </p>
+          </div>
+          <Accordion
+            type="multiple"
+            variant="filled"
+            indicator="plus"
+            className="w-full"
+          >
+            {steps.map((s, i) => (
+              <AccordionItem key={s.title} value={String(i)}>
+                <AccordionTrigger>
+                  <span style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+                    <span className="subheading" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span>{tr(s.title)}</span>
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent>{tr(s.desc)}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      <SectionDivider />
+
+      {/* How to Apply — same two-column section rhythm as the rest of the page. */}
+      <section className="section">
+        <div className="container grid-2" style={{ alignItems: "start" }}>
+          <div>
+            <h2 className="section-title">{tr("How to Apply")}</h2>
+            <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
+
+              {tr("Send your resume to our careers email. We review every application and reply with the next steps.")}
+    </p>
+          </div>
+          <OrganicCardSmall
+            className="max-w-none"
+            category={tr("Careers")}
+            date={tr("Open")}
+            href="mailto:hr-team@shuroq.com?subject=Application"
+            image={withBasePath("/images/careers/how-to-apply.png")}
+            imageAlt={tr("Shuroq team collaborating around a table")}
+            title={tr("Send your resume to hr-team@shuroq.com")}
+            cta={tr("Send your resume")}
+          />
+        </div>
+      </section>
+
+      <SectionDivider />
+
+      {/* CTA — same closing block as home and about */}
+      <section
+        className="section section-inverted"
+        style={{ background: "var(--fg)", color: "var(--bg)", textAlign: "center" }}
+      >
+        <div className="container">
+          <h2 className="section-title" style={{ color: "var(--bg)" }}>
+
+            {tr("Ready to Start Your Journey")}
+    </h2>
+          <p
+            className="body-lg"
+            style={{ marginTop: 16, color: "color-mix(in srgb, var(--bg) 70%, transparent)" }}
+          >
+
+            {tr("Join Shuroq and be part of innovative technology solutions that shape the future.")}
+    </p>
+          <div style={{ marginTop: 32 }}>
+            <a href={withBasePath("/contact/")} className="btn btn-pill btn-white">
+              {tr("Contact Us")}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter
+        className="site-footer-inverted"
+        brand={{ name: "Shuroq", href: "/", mark: footerBrandMark }}
+        tagline={tr("Technology Services & Digital Engineering Company. Empowering businesses with cutting-edge technology solutions.")}
+        columns={footerColumns}
+        legal={footerLegal}
+        socials={footerSocials}
+        newsletter={null}
+        status={null}
+        year={2026}
+      />
+
+      <section
+        className="relative h-[68vh] min-h-[520px] w-full overflow-hidden"
+        aria-label={tr("Shuroq closing footer")}
+      >
+        <AnimatedFooter
+          headingLines={["Shuroq"]}
+          leftImage={withBasePath("/animated-footer/hand-left.jpg")}
+          rightImage={withBasePath("/animated-footer/hand-right.jpg")}
+          columns={80}
+          cellSize={20}
+          fontSize={18}
+          parallaxStrength={18}
+          hoverRadius={8}
+        />
+      </section>
+    </main>
+  );
+}

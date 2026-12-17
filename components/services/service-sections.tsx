@@ -46,13 +46,18 @@ import styles from "./platform-service-page.module.css";
  */
 export function ServiceSections({
   service,
+  tr,
+  locale = "en-US",
 }: {
   service: PlatformServiceData;
+  tr?: (text: string) => string;
+  locale?: string;
 }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <>
       {service.sections.map((kind) => (
-        <ServiceSection key={kind} kind={kind} service={service} />
+        <ServiceSection key={kind} kind={kind} service={service} tr={translate} locale={locale} />
       ))}
     </>
   );
@@ -61,10 +66,16 @@ export function ServiceSections({
 function ServiceSection({
   kind,
   service,
+  tr,
+  locale,
 }: {
   kind: ServiceSectionKind;
   service: PlatformServiceData;
+  locale: string;
+
+  tr?: (text: string) => string;
 }) {
+  const translate = tr ?? ((value: string) => value);
   switch (kind) {
     /* ------------------------------------------------------- intro + grid */
     case "highlights":
@@ -72,8 +83,8 @@ function ServiceSection({
         <section className={styles.intro} aria-labelledby={`${service.slug}-intro`}>
           <div className={`container ${styles.introInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-intro`}>{service.intro.title}</h2>
-              <p>{service.intro.description}</p>
+              <h2 id={`${service.slug}-intro`}>{translate(service.intro.title)}</h2>
+              <p>{translate(service.intro.description)}</p>
             </header>
             <ul className={styles.highlightGrid}>
               {service.highlights.map((highlight) => (
@@ -81,8 +92,8 @@ function ServiceSection({
                   <span className={styles.highlightIcon}>
                     <ServiceIcon name={highlight.icon} />
                   </span>
-                  <h3>{highlight.title}</h3>
-                  <p>{highlight.description}</p>
+                  <h3>{translate(highlight.title)}</h3>
+                  <p>{translate(highlight.description)}</p>
                 </li>
               ))}
             </ul>
@@ -93,12 +104,12 @@ function ServiceSection({
     /* ---------------------------------------------------------- stats band */
     case "stats":
       return (
-        <section className={styles.statsWrap} aria-label="Key numbers">
+        <section className={styles.statsWrap} aria-label={translate("Key numbers")}>
           <div className="container">
             <StatsBand
               layout="divided"
-              title={service.statsTitle}
-              description={service.statsDescription}
+              title={translate(service.statsTitle)}
+              description={translate(service.statsDescription)}
               stats={service.stats}
               palette={[
                 "var(--chart-tint-1)",
@@ -121,9 +132,9 @@ function ServiceSection({
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
               <h2 id={`${service.slug}-capabilities`}>
-                {service.capabilitiesTitle}
+                {translate(service.capabilitiesTitle)}
               </h2>
-              <p>{service.capabilitiesIntro}</p>
+              <p>{translate(service.capabilitiesIntro)}</p>
             </header>
             <div className={styles.capabilityStack}>
               {service.capabilities.map((capability, index) => (
@@ -137,24 +148,21 @@ function ServiceSection({
                       {String(index + 1).padStart(2, "0")}
                     </span>
                     <div>
-                      <h3>{capability.title}</h3>
-                      <p className={styles.capabilityLead}>{capability.lead}</p>
-                      <p>{capability.description}</p>
-                      <p>{capability.detail}</p>
+                      <h3>{translate(capability.title)}</h3>
+                      <p className={styles.capabilityLead}>{translate(capability.lead)}</p>
+                      <p>{translate(capability.description)}</p>
+                      <p>{translate(capability.detail)}</p>
                     </div>
                   </div>
                   <ul className={styles.capabilityItems}>
                     {capability.items.map((item) => (
                       <li key={item.title}>
                         <Card
-                          title={item.title}
-                          description={item.description}
+                          title={translate(item.title)}
+                          description={translate(item.description)}
                           details={
                             <p>
-                              Delivered as part of{" "}
-                              {capability.title.toLowerCase()}, with the
-                              configuration, the runbook and the handover
-                              included in the same stage.
+                              {translate("Delivered within the same stage, with the configuration, the runbook and the handover included.")}
                             </p>
                           }
                         />
@@ -178,15 +186,15 @@ function ServiceSection({
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
               <h2 id={`${service.slug}-capabilities`}>
-                {service.capabilitiesTitle}
+                {translate(service.capabilitiesTitle)}
               </h2>
-              <p>{service.capabilitiesIntro}</p>
+              <p>{translate(service.capabilitiesIntro)}</p>
             </header>
             <Tabs defaultValue={service.capabilities[0]?.title} className={styles.capabilityTabs}>
               <TabsList className={styles.capabilityTabList}>
                 {service.capabilities.map((capability) => (
                   <TabsTrigger key={capability.title} value={capability.title}>
-                    {capability.title}
+                    {translate(capability.title)}
                   </TabsTrigger>
                 ))}
               </TabsList>
@@ -200,17 +208,17 @@ function ServiceSection({
                     <span className={styles.capabilityIndex}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3>{capability.title}</h3>
-                    <p className={styles.capabilityLead}>{capability.lead}</p>
-                    <p>{capability.description}</p>
-                    <p>{capability.detail}</p>
+                    <h3>{translate(capability.title)}</h3>
+                    <p className={styles.capabilityLead}>{translate(capability.lead)}</p>
+                    <p>{translate(capability.description)}</p>
+                    <p>{translate(capability.detail)}</p>
                   </div>
                   {service.slug === "platform-engineering" ? (
                     <div className={styles.capabilityTileGrid}>
                       {capability.items.map((item) => (
                         <article className={styles.capabilityTile} key={item.title}>
-                          <h4>{item.title}</h4>
-                          <p>{item.description}</p>
+                          <h4>{translate(item.title)}</h4>
+                          <p>{translate(item.description)}</p>
                         </article>
                       ))}
                     </div>
@@ -219,14 +227,11 @@ function ServiceSection({
                       {capability.items.map((item) => (
                         <li key={item.title}>
                           <Card
-                            title={item.title}
-                            description={item.description}
+                            title={translate(item.title)}
+                            description={translate(item.description)}
                             details={
                               <p>
-                                Delivered as part of{" "}
-                                {capability.title.toLowerCase()}, with the
-                                configuration, the runbook and the handover
-                                included in the same stage.
+                                {translate("Delivered within the same stage, with the configuration, the runbook and the handover included.")}
                               </p>
                             }
                           />
@@ -251,26 +256,26 @@ function ServiceSection({
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
               <h2 id={`${service.slug}-capabilities`}>
-                {service.capabilitiesTitle}
+                {translate(service.capabilitiesTitle)}
               </h2>
-              <p>{service.capabilitiesIntro}</p>
+              <p>{translate(service.capabilitiesIntro)}</p>
             </header>
             <div className={styles.capabilityAccordion}>
               <ArcAccordion
                 defaultOpen={0}
                 size="lg"
                 items={service.capabilities.map((capability) => ({
-                  title: capability.title,
+                  title: translate(capability.title),
                   content: (
                     <div className={styles.accordionBody}>
-                      <p className={styles.capabilityLead}>{capability.lead}</p>
-                      <p>{capability.description}</p>
-                      <p>{capability.detail}</p>
+                      <p className={styles.capabilityLead}>{translate(capability.lead)}</p>
+                      <p>{translate(capability.description)}</p>
+                      <p>{translate(capability.detail)}</p>
                       <ul className={styles.accordionList}>
                         {capability.items.map((item) => (
                           <li key={item.title}>
-                            <strong>{item.title}</strong>
-                            <span>{item.description}</span>
+                            <strong>{translate(item.title)}</strong>
+                            <span>{translate(item.description)}</span>
                           </li>
                         ))}
                       </ul>
@@ -293,9 +298,9 @@ function ServiceSection({
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
               <h2 id={`${service.slug}-capabilities`}>
-                {service.capabilitiesTitle}
+                {translate(service.capabilitiesTitle)}
               </h2>
-              <p>{service.capabilitiesIntro}</p>
+              <p>{translate(service.capabilitiesIntro)}</p>
             </header>
             <div className={styles.specSheet}>
               {service.capabilities.map((capability, index) => (
@@ -304,15 +309,15 @@ function ServiceSection({
                     <span className={styles.capabilityIndex}>
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3>{capability.title}</h3>
-                    <p className={styles.capabilityLead}>{capability.lead}</p>
-                    <p>{capability.detail}</p>
+                    <h3>{translate(capability.title)}</h3>
+                    <p className={styles.capabilityLead}>{translate(capability.lead)}</p>
+                    <p>{translate(capability.detail)}</p>
                   </div>
                   <dl className={styles.specList}>
                     {capability.items.map((item) => (
                       <div className={styles.specItem} key={item.title}>
-                        <dt>{item.title}</dt>
-                        <dd>{item.description}</dd>
+                        <dt>{translate(item.title)}</dt>
+                        <dd>{translate(item.description)}</dd>
                       </div>
                     ))}
                   </dl>
@@ -333,9 +338,9 @@ function ServiceSection({
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
               <h2 id={`${service.slug}-capabilities`}>
-                {service.capabilitiesTitle}
+                {translate(service.capabilitiesTitle)}
               </h2>
-              <p>{service.capabilitiesIntro}</p>
+              <p>{translate(service.capabilitiesIntro)}</p>
             </header>
             <div className={styles.capabilityColumns}>
               {service.capabilities.map((capability, index) => (
@@ -346,12 +351,12 @@ function ServiceSection({
                   <span className={styles.capabilityIndex}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3>{capability.title}</h3>
-                  <p className={styles.capabilityLead}>{capability.lead}</p>
-                  <p>{capability.description}</p>
+                  <h3>{translate(capability.title)}</h3>
+                  <p className={styles.capabilityLead}>{translate(capability.lead)}</p>
+                  <p>{translate(capability.description)}</p>
                   <ul className={styles.capabilityColumnList}>
                     {capability.items.map((item) => (
-                      <li key={item.title}>{item.title}</li>
+                      <li key={item.title}>{translate(item.title)}</li>
                     ))}
                   </ul>
                 </article>
@@ -377,14 +382,14 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-catalog`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-catalog`}>{catalog.title}</h2>
-              <p>{catalog.description}</p>
+              <h2 id={`${service.slug}-catalog`}>{translate(catalog.title)}</h2>
+              <p>{translate(catalog.description)}</p>
             </header>
             <div className={styles.catalogPanel}>
               <TreeView
                 nodes={nodes}
                 defaultExpandedIds={[]}
-                aria-label={`${catalog.title} — ${service.title}`}
+                aria-label={`${translate(catalog.title)} — ${translate(service.title)}`}
               />
             </div>
           </div>
@@ -400,16 +405,22 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-slope`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-slope`}>{slope.title}</h2>
-              <p>{slope.description}</p>
+              <h2 id={`${service.slug}-slope`}>{translate(slope.title)}</h2>
+              <p>{translate(slope.description)}</p>
             </header>
             <div className={styles.chartPanel}>
               <SlopeFigure
-                data={slope.items}
-                label={slope.label}
-                startLabel={slope.startLabel}
-                endLabel={slope.endLabel}
-                unit="min"
+                data={slope.items.map((item) => ({ ...item, label: translate(item.label) }))}
+                label={translate(slope.label)}
+                startLabel={translate(slope.startLabel)}
+                endLabel={translate(slope.endLabel)}
+                unit={translate("min")}
+                connector={translate("for")}
+                itemLabel={translate("Item")}
+                changeLabel={translate("Change")}
+                rankLabel={translate("Rank")}
+                toLabel={translate("to")}
+                emptyLabel={translate("No data")}
                 palette={[
                   "var(--series-1)",
                   "var(--series-2)",
@@ -432,14 +443,24 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-ridges`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-ridges`}>{ridges.title}</h2>
-              <p>{ridges.description}</p>
+              <h2 id={`${service.slug}-ridges`}>{translate(ridges.title)}</h2>
+              <p>{translate(ridges.description)}</p>
             </header>
             <div className={styles.chartPanel}>
               <Ridgeline
-                series={ridges.series}
-                label={ridges.label}
-                unit={ridges.unit}
+                series={ridges.series.map((line) => ({ ...line, label: translate(line.label) }))}
+                label={translate(ridges.label)}
+                unit={translate(ridges.unit)}
+                emptyLabel={translate("No data")}
+                tableLabels={{
+                  series: translate("Series"),
+                  median: translate("Median"),
+                  firstQuartile: translate("First quartile"),
+                  thirdQuartile: translate("Third quartile"),
+                  lowest: translate("Lowest"),
+                  highest: translate("Highest"),
+                  count: translate("Count"),
+                }}
                 palette={[
                   "var(--series-1)",
                   "var(--series-2)",
@@ -464,16 +485,17 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-waffle`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-waffle`}>{waffle.title}</h2>
-              <p>{waffle.description}</p>
+              <h2 id={`${service.slug}-waffle`}>{translate(waffle.title)}</h2>
+              <p>{translate(waffle.description)}</p>
             </header>
             <div className={styles.chartPanel}>
               <WaffleChart
                 data={waffle.data.map((item, index) => ({
                   ...item,
+                  label: translate(item.label),
                   color: `var(--series-${(index % 4) + 1})`,
                 }))}
-                label={waffle.label}
+                label={translate(waffle.label)}
                 unit="%"
                 accentKey={null}
               />
@@ -491,21 +513,22 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-stream`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-stream`}>{stream.title}</h2>
-              <p>{stream.description}</p>
+              <h2 id={`${service.slug}-stream`}>{translate(stream.title)}</h2>
+              <p>{translate(stream.description)}</p>
             </header>
             <div className={styles.chartPanel}>
               <Streamgraph
-                data={stream.data}
+                data={stream.data.map((item) => ({ ...item, label: translate(item.label) }))}
                 series={stream.series.map((line, index) => ({
                   ...line,
+                  label: translate(line.label),
                   color: `var(--series-${(index % 6) + 1})`,
                 }))}
-                label={stream.label}
-                unit={stream.unit}
+                label={translate(stream.label)}
+                unit={translate(stream.unit)}
                 offset="wiggle"
                 directLabels
-                categoryLabel="Week"
+                categoryLabel={translate("Week")}
                 height={280}
               />
             </div>
@@ -525,10 +548,10 @@ function ServiceSection({
         <section className={styles.workflowSection} aria-labelledby={`${service.slug}-workflow`}>
           <div className={`container ${styles.workflowInner}`}>
             <div className={styles.codeCopy}>
-              <h2 id={`${service.slug}-workflow`}>A dependable path from idea to production</h2>
-              <p>{service.code.caption}</p>
+              <h2 id={`${service.slug}-workflow`}>{translate("A dependable path from idea to production")}</h2>
+              <p>{translate(service.code.caption)}</p>
             </div>
-            <ServiceWorkflowFigure kind={kind} description={service.code.caption} />
+            <ServiceWorkflowFigure kind={kind} description={translate(service.code.caption)} />
           </div>
         </section>
       );
@@ -540,17 +563,17 @@ function ServiceSection({
         <section className={styles.metrics} aria-labelledby={`${service.slug}-metrics`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-metrics`}>{service.metricsTitle}</h2>
+              <h2 id={`${service.slug}-metrics`}>{translate(service.metricsTitle)}</h2>
             </header>
             <ul className={styles.metricGrid}>
               {service.metrics.map((metric) => (
                 <li key={metric.label}>
                   <MetricCard
-                    label={metric.label}
+                    label={translate(metric.label)}
                     value={metric.value}
                     suffix={metric.suffix}
-                    context={metric.context}
-                    change={metric.change}
+                    context={translate(metric.context)}
+                    change={metric.change ? translate(metric.change) : metric.change}
                   />
                 </li>
               ))}
@@ -565,10 +588,9 @@ function ServiceSection({
         <section className={styles.metrics} aria-labelledby={`${service.slug}-metrics`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-metrics`}>{service.metricsTitle}</h2>
+              <h2 id={`${service.slug}-metrics`}>{translate(service.metricsTitle)}</h2>
               <p>
-                Each line is the measure over the first weeks of the
-                engagement, not a target for later.
+                {translate("Each line is the measure over the first weeks of the engagement, not a target for later.")}
               </p>
             </header>
             <ul className={styles.sparkGrid}>
@@ -584,16 +606,16 @@ function ServiceSection({
                 >
                   <Sparkline
                     data={metric.spark ?? [metric.value]}
-                    label={metric.label}
+                    label={translate(metric.label)}
                     value={`${metric.value}${metric.suffix ?? ""}`}
-                    change={metric.change}
+                    change={metric.change ? translate(metric.change) : metric.change}
                     tone="accent"
                     color={`var(--series-${(index % 4) + 1})`}
                     area
                     width={280}
                     height={76}
                   />
-                  <p className={styles.sparkNote}>{metric.context}</p>
+                  <p className={styles.sparkNote}>{translate(metric.context)}</p>
                 </li>
               ))}
             </ul>
@@ -607,10 +629,9 @@ function ServiceSection({
         <section className={styles.metrics} aria-labelledby={`${service.slug}-metrics`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-metrics`}>{service.metricsTitle}</h2>
+              <h2 id={`${service.slug}-metrics`}>{translate(service.metricsTitle)}</h2>
               <p>
-                Where the practice stands at the end of the engagement, and
-                how far each habit has travelled from where it started.
+                {translate("Where the practice stands at the end of the engagement, and how far each habit has travelled from where it started.")}
               </p>
             </header>
             <ul className={styles.progressList}>
@@ -623,15 +644,15 @@ function ServiceSection({
                   } as CSSProperties}
                 >
                   <div className={styles.progressCopy}>
-                    <h3>{metric.label}</h3>
+                    <h3>{translate(metric.label)}</h3>
                     <p>
-                      {metric.context}
-                      {metric.change ? ` · ${metric.change}` : ""}
+                      {translate(metric.context)}
+                      {metric.change ? ` · ${translate(metric.change)}` : ""}
                     </p>
                   </div>
                   <Progress
                     value={metric.value}
-                    label={metric.label}
+                    label={translate(metric.label)}
                     showValue
                     color={`var(--series-${(index % 4) + 1})`}
                     className={styles.progressBar}
@@ -649,10 +670,9 @@ function ServiceSection({
         <section className={styles.metrics} aria-labelledby={`${service.slug}-metrics`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-metrics`}>{service.metricsTitle}</h2>
+              <h2 id={`${service.slug}-metrics`}>{translate(service.metricsTitle)}</h2>
               <p>
-                Every number below is a target we agree with the business first,
-                then hold ourselves to.
+                {translate("Every number below is a target we agree with the business first, then hold ourselves to.")}
               </p>
             </header>
             <ul className={styles.gaugeGrid}>
@@ -660,8 +680,8 @@ function ServiceSection({
                 <li key={metric.label} className={styles.gaugeCell}>
                   <Gauge
                     value={metric.value}
-                    label={metric.label}
-                    detail={`${metric.context} · ${metric.change}`}
+                    label={translate(metric.label)}
+                    detail={`${translate(metric.context)} · ${metric.change ? translate(metric.change) : ""}`}
                     tone="accent"
                     color={`var(--gauge-series-${(index % 4) + 1})`}
                   />
@@ -680,23 +700,23 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-chart`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-chart`}>The trend we are asked for</h2>
+              <h2 id={`${service.slug}-chart`}>{translate("The trend we are asked for")}</h2>
               <p>
-                One week of real traffic, measured the way the service is
-                actually observed rather than the way it is reported.
+                {translate("One week of real traffic, measured the way the service is actually observed rather than the way it is reported.")}
               </p>
             </header>
             <div className={styles.chartPanel}>
               <LineChart
-                label={chart.label}
-                unit={chart.unit}
+                label={translate(chart.label)}
+                unit={translate(chart.unit)}
                 series={chart.series.map((line, index) => ({
                   ...line,
+                  label: translate(line.label),
                   color: line.color ?? `var(--series-${index + 1})`,
                 }))}
-                data={chart.data}
+                data={chart.data.map((item) => ({ ...item, label: translate(item.label) }))}
                 height={280}
-                categoryLabel="Week"
+                categoryLabel={translate("Week")}
               />
             </div>
           </div>
@@ -712,19 +732,24 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-chart`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-chart`}>What the first fortnight looked like</h2>
+              <h2 id={`${service.slug}-chart`}>{translate("What the first fortnight looked like")}</h2>
               <p>
-                The median time from commit to production, day by day, measured
-                on real changes rather than in a rehearsal.
+                {translate("The median time from commit to production, day by day, measured on real changes rather than in a rehearsal.")}
               </p>
             </header>
             <div className={styles.chartPanel}>
               <BarChart
-                label={chart.label}
-                period={chart.period}
-                unit={chart.unit}
-                data={chart.data}
-                categoryLabel="Day"
+                label={translate(chart.label)}
+                period={translate(chart.period)}
+                unit={translate(chart.unit)}
+                data={chart.data.map((item) => ({ ...item, label: translate(item.label) }))}
+                categoryLabel={translate("Day")}
+                averageLabel={translate("Daily average")}
+                averageShortLabel={translate("Avg")}
+                highestLabel={translate("Highest")}
+                lowestLabel={translate("Lowest")}
+                exploreLabel={translate("explore by")}
+                valueLabel={translate("Total")}
                 height={240}
                 color="var(--series-1)"
                 accentColor="var(--series-2)"
@@ -743,21 +768,21 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-chart`}>
           <div className={`container ${styles.chartInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-chart`}>Where the effort actually goes</h2>
+              <h2 id={`${service.slug}-chart`}>{translate("Where the effort actually goes")}</h2>
               <p>
-                A security programme is mostly plumbing. This is the split we
-                plan against, and the order we build it in.
+                {translate("A security programme is mostly plumbing. This is the split we plan against, and the order we build it in.")}
               </p>
             </header>
             <div className={styles.chartPanel}>
               <DonutChart
-                label={chart.label}
+                label={translate(chart.label)}
                 data={chart.data.map((item, index) => ({
                   ...item,
+                  label: translate(item.label),
                   color: `var(--series-${(index % 6) + 1})`,
                 }))}
                 unit="%"
-                totalLabel="Share of effort"
+                totalLabel={translate("Share of effort")}
                 size={240}
               />
             </div>
@@ -774,18 +799,20 @@ function ServiceSection({
         <section className={styles.chartSection} aria-labelledby={`${service.slug}-chart`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-chart`}>A year of pressure</h2>
+              <h2 id={`${service.slug}-chart`}>{translate("A year of pressure")}</h2>
               <p>
-                Every square is a day. The darker the square, the more of the
-                team&apos;s attention went into unplanned work that day.
+                {translate("Every square is a day. The darker the square, the more of the team's attention went into unplanned work that day.")}
               </p>
             </header>
             <div className={styles.heatmapPanel}>
               <ActivityHeatmap
-                label={chart.label}
-                period={chart.period}
+                label={translate(chart.label)}
+                period={translate(chart.period)}
                 days={chart.days}
-                unit={{ one: "alert", other: "alerts" }}
+                locale={locale}
+                lessLabel={translate("Less")}
+                moreLabel={translate("More")}
+                unit={{ one: translate("alert"), other: translate("alerts") }}
                 color="var(--heatmap-leaf)"
                 className={styles.leafHeatmap}
               />
@@ -801,11 +828,40 @@ function ServiceSection({
         <section className={styles.comparison} aria-labelledby={`${service.slug}-comparison`}>
           <div className="container">
             <ComparisonTable
-              title={service.comparison.title}
-              description={service.comparison.description}
-              columns={service.comparison.columns}
-              sections={service.comparison.sections}
-              cta={{ label: "Talk to our team", href: "/contact/" }}
+              title={translate(service.comparison.title)}
+              description={translate(service.comparison.description)}
+              columns={service.comparison.columns.map((column) => ({
+                ...column,
+                name: translate(column.name),
+                caption: column.caption ? translate(column.caption) : column.caption,
+              }))}
+              sections={service.comparison.sections.map((section) => ({
+                ...section,
+                title: translate(section.title),
+                rows: section.rows.map((row) => ({
+                  ...row,
+                  feature: translate(row.feature),
+                  hint: row.hint ? translate(row.hint) : row.hint,
+                  values: Object.fromEntries(
+                    Object.entries(row.values).map(([key, value]) => [
+                      key,
+                      typeof value === "string" ? translate(value) : value,
+                    ]),
+                  ),
+                })),
+              }))}
+              cta={{ label: translate("Talk to our team"), href: "/contact/" }}
+              labels={{
+                included: translate("Included"),
+                partial: translate("Partial"),
+                notIncluded: translate("Not included"),
+                differencesOnly: translate("Only differences"),
+                feature: translate("Feature"),
+                showingAll: translate("Showing all rows"),
+                showingDifferences: translate("Showing only rows that differ"),
+                compareWith: translate("Compare"),
+                with: translate("with"),
+              }}
               className={styles.comparisonTable}
             />
           </div>
@@ -818,15 +874,15 @@ function ServiceSection({
         <section className={styles.engagement} aria-labelledby={`${service.slug}-engagement`}>
           <div className={`container ${styles.engagementInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-engagement`}>{service.engagementTitle}</h2>
-              <p>{service.engagementIntro}</p>
+              <h2 id={`${service.slug}-engagement`}>{translate(service.engagementTitle)}</h2>
+              <p>{translate(service.engagementIntro)}</p>
             </header>
             <RadioCards
               options={service.engagement.map((stage) => ({
                 value: stage.value,
-                label: stage.label,
-                description: stage.description,
-                meta: stage.meta,
+                label: translate(stage.label),
+                description: translate(stage.description),
+                meta: translate(stage.meta),
               }))}
               layout="grid"
               minColumnWidth={220}
@@ -843,18 +899,18 @@ function ServiceSection({
         <section className={styles.stepperSection} aria-labelledby={`${service.slug}-stepper`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-stepper`}>{service.engagementTitle}</h2>
-              <p>{service.engagementIntro}</p>
+              <h2 id={`${service.slug}-stepper`}>{translate(service.engagementTitle)}</h2>
+              <p>{translate(service.engagementIntro)}</p>
             </header>
             <div className={styles.stepperPanel}>
               <Stepper
-                label="Engagement stages"
+                label={translate("Engagement stages")}
                 current={0}
                 details="all"
                 steps={service.engagement.map((stage) => ({
                   id: stage.value,
-                  label: stage.label,
-                  description: `${stage.description.replace(/[.\s]+$/, "")} · ${stage.meta}`,
+                  label: translate(stage.label),
+                  description: `${translate(stage.description.replace(/[.\s]+$/, ""))} · ${translate(stage.meta)}`,
                 }))}
               />
             </div>
@@ -868,13 +924,13 @@ function ServiceSection({
         <section className={styles.approach} aria-labelledby={`${service.slug}-approach`}>
           <div className={`container ${styles.sectionInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-approach`}>{service.approachTitle}</h2>
-              <p>{service.approachIntro}</p>
+              <h2 id={`${service.slug}-approach`}>{translate(service.approachTitle)}</h2>
+              <p>{translate(service.approachIntro)}</p>
             </header>
             <Timeline
               items={service.approach.map((step) => ({
-                title: step.title,
-                description: step.description,
+                title: translate(step.title),
+                description: translate(step.description),
               }))}
               color="var(--fg)"
               distance={18}
@@ -890,8 +946,8 @@ function ServiceSection({
         <section className={styles.approach} aria-labelledby={`${service.slug}-approach`}>
           <div className={`container ${styles.sectionInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-approach`}>{service.approachTitle}</h2>
-              <p>{service.approachIntro}</p>
+              <h2 id={`${service.slug}-approach`}>{translate(service.approachTitle)}</h2>
+              <p>{translate(service.approachIntro)}</p>
             </header>
             <ol className={styles.approachRail}>
               {service.approach.map((step, index) => (
@@ -900,8 +956,8 @@ function ServiceSection({
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3>{step.title}</h3>
-                    <p>{step.description}</p>
+                    <h3>{translate(step.title)}</h3>
+                    <p>{translate(step.description)}</p>
                   </div>
                 </li>
               ))}
@@ -916,23 +972,23 @@ function ServiceSection({
         <section className={styles.tools} aria-labelledby={`${service.slug}-tools`}>
           <div className={`container ${styles.sectionInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-tools`}>{service.toolsTitle}</h2>
-              <p>{service.toolsIntro}</p>
+              <h2 id={`${service.slug}-tools`}>{translate(service.toolsTitle)}</h2>
+              <p>{translate(service.toolsIntro)}</p>
             </header>
             <ul className={styles.toolGrid}>
               {service.tools.map((tool) => (
-                <li key={tool.name}>
+                <li key={translate(tool.name)}>
                   <HoverCard
                     side="top"
                     content={
                       <div className={styles.toolPreview}>
-                        <strong>{tool.name}</strong>
-                        <span>{tool.category}</span>
-                        <p>{tool.note}</p>
+                        <strong>{translate(tool.name)}</strong>
+                        <span>{translate(tool.category)}</span>
+                        <p>{translate(tool.note)}</p>
                       </div>
                     }
                   >
-                    <span className={styles.toolName}>{tool.name}</span>
+                    <span className={styles.toolName}>{translate(tool.name)}</span>
                   </HoverCard>
                 </li>
               ))}
@@ -947,22 +1003,22 @@ function ServiceSection({
         <section className={styles.tools} aria-labelledby={`${service.slug}-tools`}>
           <div className={`container ${styles.sectionInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-tools`}>{service.toolsTitle}</h2>
-              <p>{service.toolsIntro}</p>
+              <h2 id={`${service.slug}-tools`}>{translate(service.toolsTitle)}</h2>
+              <p>{translate(service.toolsIntro)}</p>
             </header>
             <div className={styles.chipPanel}>
               <ToolsChipFilter
-                label="Filter the toolchain by category"
+                label={translate("Filter the toolchain by category")}
                 options={service.tools.map((tool) => ({
                   value: tool.category,
-                  label: tool.category,
+                  label: translate(tool.category),
                 }))}
               />
               <ul className={styles.chipLegend}>
                 {service.tools.map((tool) => (
-                  <li key={tool.name}>
-                    <strong>{tool.name}</strong>
-                    <span>{tool.note}</span>
+                  <li key={translate(tool.name)}>
+                    <strong>{translate(tool.name)}</strong>
+                    <span>{translate(tool.note)}</span>
                   </li>
                 ))}
               </ul>
@@ -979,21 +1035,20 @@ function ServiceSection({
         <section className={styles.slideSection} aria-labelledby={`${service.slug}-slides`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-slides`}>How the work actually runs</h2>
+              <h2 id={`${service.slug}-slides`}>{translate("How the work actually runs")}</h2>
               <p>
-                The engagement is not one long meeting. It is a short sequence
-                with a clear shape.
+                {translate("The engagement is not one long meeting. It is a short sequence with a clear shape.")}
               </p>
             </header>
             <div className={styles.slideDeck}>
-              <Carousel label="How the engagement runs">
+              <Carousel label={translate("How the engagement runs")}>
                 {slides.map((slide) => (
                   <article className={styles.slideCard} key={slide.title}>
                     <Badge tone="neutral" size="sm" pill className={styles.slideTag}>
-                      {slide.tag}
+                      {translate(slide.tag)}
                     </Badge>
-                    <h3>{slide.title}</h3>
-                    <p>{slide.body}</p>
+                    <h3>{translate(slide.title)}</h3>
+                    <p>{translate(slide.body)}</p>
                   </article>
                 ))}
               </Carousel>
@@ -1011,21 +1066,20 @@ function ServiceSection({
         <section className={styles.slideSection} aria-labelledby={`${service.slug}-slides`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-slides`}>How the work actually runs</h2>
+              <h2 id={`${service.slug}-slides`}>{translate("How the work actually runs")}</h2>
               <p>
-                Open each step to see what it covers. The order matters more
-                than the length of any one of them.
+                {translate("Open each step to see what it covers. The order matters more than the length of any one of them.")}
               </p>
             </header>
             <div className={styles.expandStack}>
               {slides.map((slide) => (
                 <ExpandableCard
                   key={slide.title}
-                  title={slide.title}
-                  description={slide.tag}
+                  title={translate(slide.title)}
+                  description={translate(slide.tag)}
                   className={styles.expandCard}
                 >
-                  <p>{slide.body}</p>
+                  <p>{translate(slide.body)}</p>
                 </ExpandableCard>
               ))}
             </div>
@@ -1042,17 +1096,16 @@ function ServiceSection({
         <section className={styles.checklistSection} aria-labelledby={`${service.slug}-checklist`}>
           <div className="container">
             <header className={styles.sectionHeadingStandalone}>
-              <h2 id={`${service.slug}-checklist`}>{checklist.title}</h2>
+              <h2 id={`${service.slug}-checklist`}>{translate(checklist.title)}</h2>
               <p>
-                Tick each item as it lands. Nothing here needs a meeting to
-                agree — it is the shape of the first month.
+                {translate("Tick each item as it lands. Nothing here needs a meeting to agree — it is the shape of the first month.")}
               </p>
             </header>
             <div className={styles.checklistPanel}>
               <OnboardingChecklist
-                title="Delivery plan"
-                doneTitle={checklist.doneTitle}
-                steps={checklist.steps}
+                title={translate("Delivery plan")}
+                doneTitle={translate(checklist.doneTitle)}
+                steps={checklist.steps.map((step) => ({ ...step, title: translate(step.title) }))}
                 className={styles.devsecChecklist}
               />
             </div>
@@ -1068,18 +1121,16 @@ function ServiceSection({
         <section className={styles.useCases} aria-labelledby={`${service.slug}-use-cases`}>
           <div className={`container ${styles.useCasesInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-use-cases`}>Where this applies</h2>
+              <h2 id={`${service.slug}-use-cases`}>{translate("Where this applies")}</h2>
               <p>
-                Swipe through the situations this work is usually hired for. Most
-                engagements start from one of these and then find their own
-                shape.
+                {translate("Swipe through the situations this work is usually hired for. Most engagements start from one of these and then find their own shape.")}
               </p>
             </header>
             <UseCaseDeck
-              items={service.useCases}
-              labels={{ left: "Not us", right: "This one" }}
-              outcomes={{ left: "Skipped", right: "Saved" }}
-              label="Use cases"
+              items={service.useCases.map((useCase) => ({ ...useCase, title: translate(useCase.title), description: translate(useCase.description) }))}
+              labels={{ left: translate("Not us"), right: translate("This one") }}
+              outcomes={{ left: translate("Skipped"), right: translate("Saved") }}
+              label={translate("Use cases")}
               className={styles.cardStack}
             />
           </div>
@@ -1094,11 +1145,9 @@ function ServiceSection({
         <section className={styles.useCases} aria-labelledby={`${service.slug}-use-cases`}>
           <div className={`container ${styles.useCasesInner}`}>
             <header className={styles.sectionHeading}>
-              <h2 id={`${service.slug}-use-cases`}>Where this applies</h2>
+              <h2 id={`${service.slug}-use-cases`}>{translate("Where this applies")}</h2>
               <p>
-                The situations this work is usually hired for. Most
-                engagements start from one of them and then find their own
-                shape.
+                {translate("The situations this work is usually hired for. Most engagements start from one of them and then find their own shape.")}
               </p>
             </header>
             <ul className={styles.scenarioGrid}>
@@ -1107,8 +1156,8 @@ function ServiceSection({
                   <span className={styles.capabilityIndex}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3>{useCase.title}</h3>
-                  <p>{useCase.description}</p>
+                  <h3>{translate(useCase.title)}</h3>
+                  <p>{translate(useCase.description)}</p>
                 </li>
               ))}
             </ul>
@@ -1124,18 +1173,18 @@ function ServiceSection({
           <div className="container">
             <FaqSection
               variant={service.faqVariant ?? "accordion"}
-              title={service.faqTitle}
-              description={`The questions ${service.title} teams ask us most often, and the short answers we give.`}
+              title={translate(service.faqTitle)}
+              description={translate("The questions teams ask us most often, and the short answers we give.")}
               items={service.faq.map((entry) => ({
-                question: entry.question,
-                answer: entry.answer,
+                question: translate(entry.question),
+                answer: translate(entry.answer),
               }))}
               contact={{
-                label: "Ask us directly",
-                description:
-                  "If your question is not here, we would rather hear it.",
+                label: translate("Ask us directly"),
+                description: translate("If your question is not here, we would rather hear it."),
                 href: "/contact/",
               }}
+              translate={translate}
               className={styles.faqSection}
             />
           </div>
@@ -1149,11 +1198,13 @@ function ServiceSection({
           <div className="container">
             <CtaSection
               variant={service.ctaVariant ?? "split"}
-              title={service.cta.title}
-              description={service.cta.description}
-              primaryAction={service.cta.primary}
-              secondaryAction={service.cta.secondary}
-              points={service.cta.points}
+              title={translate(service.cta.title)}
+              description={translate(service.cta.description)}
+              primaryAction={{ ...service.cta.primary, label: translate(service.cta.primary.label) }}
+              secondaryAction={{ ...service.cta.secondary, label: translate(service.cta.secondary.label) }}
+              points={service.cta.points.map((point) => translate(point))}
+              note={translate("A reply within one working day")}
+              translate={translate}
               className={styles.ctaSection}
             />
           </div>

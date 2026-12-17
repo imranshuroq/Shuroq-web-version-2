@@ -114,52 +114,67 @@ export const fissionExperts: FissionExpert[] = [
   },
 ];
 
-const fields: FilterField[] = [
-  {
-    id: "discipline",
-    label: "Discipline",
-    options: [
-      { value: "Engineering", label: "Engineering" },
-      { value: "Design", label: "Design" },
-      { value: "Data and AI", label: "Data and AI" },
-      { value: "Security", label: "Security" },
-      { value: "Marketing", label: "Marketing" },
-    ],
-  },
-];
-
-export function FissionMatching() {
+export function FissionMatching({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   const [filters, setFilters] = useState<FilterChip[]>([]);
+
+  const experts = useMemo(
+    () =>
+      fissionExperts.map((expert) => ({
+        ...expert,
+        discipline: translate(expert.discipline),
+        specialty: translate(expert.specialty),
+        availability: translate(expert.availability),
+      })),
+    [translate],
+  );
+
+  const fields: FilterField[] = useMemo(
+    () => [
+      {
+        id: "discipline",
+        label: translate("Discipline"),
+        options: [
+          { value: "Engineering", label: translate("Engineering") },
+          { value: "Design", label: translate("Design") },
+          { value: "Data and AI", label: translate("Data and AI") },
+          { value: "Security", label: translate("Security") },
+          { value: "Marketing", label: translate("Marketing") },
+        ],
+      },
+    ],
+    [translate],
+  );
 
   const rows = useMemo(() => {
     const discipline = filters.find((filter) => filter.id === "discipline")?.value;
-    if (!discipline) return fissionExperts;
-    return fissionExperts.filter((expert) => expert.discipline === discipline);
-  }, [filters]);
+    if (!discipline) return experts;
+    return experts.filter((expert) => expert.discipline === discipline);
+  }, [experts, filters]);
 
   const columns: DataColumn<FissionExpert>[] = [
     {
       key: "name",
-      label: "Expert",
+      label: translate("Expert"),
       sortable: true,
       render: (_value, row) => (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
           {row.name}
           {row.verified ? (
-            <BadgeCheck size={15} strokeWidth={1.7} aria-label="Verified provider" />
+            <BadgeCheck size={15} strokeWidth={1.7} aria-label={translate("Verified provider")} />
           ) : null}
         </span>
       ),
     },
-    { key: "discipline", label: "Discipline", sortable: true },
-    { key: "specialty", label: "Speciality" },
+    { key: "discipline", label: translate("Discipline"), sortable: true },
+    { key: "specialty", label: translate("Speciality") },
     {
       key: "rating",
-      label: "Rating",
+      label: translate("Rating"),
       sortable: true,
       render: (_value, row) => (
         <Rating
-          label={`${row.name} rating`}
+          label={`${row.name} ${translate("Rating")}`}
           value={row.rating}
           readOnly
           showValue={false}
@@ -169,21 +184,22 @@ export function FissionMatching() {
         />
       ),
     },
-    { key: "reviews", label: "Reviews", sortable: true, numeric: true },
+    { key: "reviews", label: translate("Reviews"), sortable: true, numeric: true },
     {
       key: "rate",
-      label: "Rate",
+      label: translate("Rate"),
       sortable: true,
       numeric: true,
-      render: (value) => `$${Number(value)} / hr`,
+      render: (value) => `$${Number(value)} ${translate("/ hr")}`,
     },
-    { key: "availability", label: "Availability" },
+    { key: "availability", label: translate("Availability") },
   ];
 
   return (
     <div>
       <FilterToolbar
-        label="Filters"
+        translate={translate}
+        label={translate("Filters")}
         filters={filters}
         onRemove={(id) => setFilters((current) => current.filter((filter) => filter.id !== id))}
         onClearAll={() => setFilters([])}
@@ -191,7 +207,7 @@ export function FissionMatching() {
           fields,
           onAdd: (filter) =>
             setFilters((current) => [...current.filter((entry) => entry.id !== filter.id), filter]),
-          label: "Filter by discipline",
+          label: translate("Filter by discipline"),
         }}
       />
 
@@ -199,8 +215,8 @@ export function FissionMatching() {
         rows={rows}
         columns={columns}
         rowKey="id"
-        caption="Available experts on Fission"
-        emptyMessage="No experts match that filter yet."
+        caption={translate("Available experts on Fission")}
+        emptyMessage={translate("No experts match that filter yet.")}
         defaultSort={{ key: "rating", direction: "desc" }}
       />
     </div>

@@ -19,6 +19,7 @@ import {
   type StoredTurn,
 } from "./assistant-chat-store";
 import { selectContext } from "./assistant-context";
+import { useLanguage } from "@/components/i18n/language-provider";
 import styles from "./shuroq-assistant.module.css";
 
 type Message = StoredTurn;
@@ -28,12 +29,14 @@ type ShuroqAssistantProps = {
   compact?: boolean;
 };
 
-const suggestions = [
-  "Modernise our platform",
-  "Stronger cloud reliability",
-  "Improve our CI/CD pipeline",
-  "Make our data useful",
-  "Automate our manual work",
+/* The suggestions the assistant offers when the thread is empty. They are
+   translation keys, so they arrive in the visitor's language. */
+const suggestionKeys = [
+  "assistant.suggestion1",
+  "assistant.suggestion2",
+  "assistant.suggestion3",
+  "assistant.suggestion4",
+  "assistant.suggestion5",
 ];
 
 /**
@@ -47,6 +50,8 @@ const suggestions = [
 const THINKING_MS = 550;
 
 export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
+  const { t } = useLanguage();
+  const suggestions = suggestionKeys.map((key) => t(key));
   /* The conversation lives in the browser, so a reload does not throw it
      away. The page holds more than one copy of the assistant and they all
      show the same conversation, the same pending answer and the same
@@ -383,14 +388,14 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
         </AnimatePresence>
 
         <form className={styles.composer} onSubmit={onSubmit}>
-          <label className={styles.srOnly} htmlFor={inputId}>Ask about Shuroq’s services</label>
+          <label className={styles.srOnly} htmlFor={inputId}>{t("assistant.label")}</label>
           <textarea
             id={inputId}
             ref={inputRef}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ask anything about Shuroq’s services"
+            placeholder={t("assistant.placeholder")}
             rows={2}
             maxLength={2000}
             disabled={streaming}
@@ -401,7 +406,7 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
                   while it works the answer out, and writing while the answer
                   arrives. */}
               <TextShimmer active={busy}>
-                {thinking ? "Thinking" : streaming ? "Writing" : "Shuroq services assistant"}
+                {thinking ? t("assistant.thinking") : streaming ? t("assistant.writing") : t("assistant.idle")}
               </TextShimmer>
             </span>
             <div className={styles.composerActions}>
@@ -410,8 +415,8 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
                   type="button"
                   className={styles.resetButton}
                   onClick={startOver}
-                  aria-label="Start a new conversation"
-                  title="New conversation"
+                  aria-label={t("assistant.startNew")}
+                  title={t("assistant.newConversation")}
                   whileTap={{ scale: .9 }}
                   transition={motionTokens.spring.snappy}
                 >
@@ -421,11 +426,11 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
                 </motion.button>
               )}
               {streaming ? (
-                <button type="button" className={`${styles.sendButton} ${styles.stopButton}`} onClick={stop} aria-label="Stop generating">
+                <button type="button" className={`${styles.sendButton} ${styles.stopButton}`} onClick={stop} aria-label={t("assistant.stop")}>
                   <Square size={15} fill="currentColor" aria-hidden="true" />
                 </button>
               ) : (
-                <button type="submit" className={styles.sendButton} disabled={!draft.trim()} aria-label="Send message">
+                <button type="submit" className={styles.sendButton} disabled={!draft.trim()} aria-label={t("assistant.send")}>
                   <ArrowUp size={19} aria-hidden="true" />
                 </button>
               )}
@@ -439,7 +444,7 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
           <motion.div
             key="suggestions"
             className={styles.suggestions}
-            aria-label="Suggested questions"
+            aria-label={t("assistant.suggested")}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -455,7 +460,7 @@ export function ShuroqAssistant({ compact = false }: ShuroqAssistantProps) {
       </AnimatePresence>
 
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <p className={styles.disclaimer}>Answers are about Shuroq’s services. For project-specific advice, <a href={withBasePath("/contact/")}>talk with our team</a>.</p>
+      <p className={styles.disclaimer}>{t("assistant.disclaimer")} <a href={withBasePath("/contact/")}>{t("assistant.contact")}</a>.</p>
     </div>
   );
 }

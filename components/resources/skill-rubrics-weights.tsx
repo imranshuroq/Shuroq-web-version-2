@@ -23,22 +23,23 @@ const roleColors = [
  * How the rubric divides each role: every competency is sized by its share of
  * the role, so a reader sees where the expectations sit.
  */
-export function SkillRubricsWeights() {
+export function SkillRubricsWeights({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   const data = useMemo<TreemapNode>(
     () => ({
       id: "roles",
-      label: "Cloud-native roles",
+      label: translate("Cloud-native roles"),
       children: rubricRoles.map((role) => ({
         id: role.id,
-        label: role.title,
+        label: translate(role.title),
         children: role.competencies.map((competency) => ({
           id: `${role.id}-${competency.id}`,
-          label: competency.name,
+          label: translate(competency.name),
           value: competency.weight,
         })),
       })),
     }),
-    [],
+    [translate],
   );
 
   // A narrow tile stack needs a deeper stage, or the small tiles lose their
@@ -55,7 +56,8 @@ export function SkillRubricsWeights() {
   return (
     <Treemap
       data={data}
-      label="Share of role by competency area"
+      label={translate("Share of role by competency area")}
+      translate={translate}
       height={height}
       formatValue={(value) => `${value}%`}
       palette={roleColors}

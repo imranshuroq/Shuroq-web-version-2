@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 
-import BlogArticlePage from "@/components/resources/blog-article-page";
-import { blogArticles } from "@/components/resources/blogs-content";
-
-const post = blogArticles[4];
-const related = blogArticles.filter((article) => article.slug !== post.slug);
+import ObservabilityWithPrometheusAndGrafanaBody from "./observability-with-prometheus-and-grafana-body";
 
 export const metadata: Metadata = {
-  title: `${post.title} · Shuroq`,
-  description: post.excerpt,
+  title: "Observability with Prometheus & Grafana · Shuroq",
+  description: "Gain full visibility into your systems with modern monitoring and observability tools.",
 };
 
 export default function ArticleRoute() {
-  return <BlogArticlePage post={post} related={related} />;
+  return <ObservabilityWithPrometheusAndGrafanaBody />;
 }

@@ -92,6 +92,7 @@ export function SectionDivider() {
 interface IndustryPageProps {
   industry: Industry;
   related: Industry[];
+  tr?: (text: string) => string;
 }
 
 /* Each sector gets a material association rather than a brand colour. */
@@ -103,7 +104,8 @@ const industryTints: Record<string, string> = {
   finance: "var(--tint-slate)",
 };
 
-export function IndustryPage({ industry, related }: IndustryPageProps) {
+export function IndustryPage({ industry, related, tr }: IndustryPageProps) {
+  const translate = tr ?? ((value: string) => value);
   const tint = industryTints[industry.slug] ?? "var(--tint-sky)";
 
   return (
@@ -128,10 +130,10 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
               textTransform: "uppercase",
             }}
           >
-            Industry {industry.index} / {industry.name}
+            {translate("Industry")} {industry.index} / {translate(industry.name)}
           </p>
           <h1 className="hero-headline" style={{ marginTop: 16 }}>
-            <span className="hero-headline-text">{industry.heroHeadline}</span>
+            <span className="hero-headline-text">{translate(industry.heroHeadline)}</span>
           </h1>
           <p
             style={{
@@ -142,14 +144,14 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
               lineHeight: 1.5,
             }}
           >
-            {industry.heroLead}
+            {translate(industry.heroLead)}
           </p>
           <div style={{ display: "flex", gap: 16, marginTop: 40, flexWrap: "wrap" }}>
             <a href={withBasePath("/industries/")} className="btn btn-pill btn-white">
-              All industries
+              {translate("All industries")}
             </a>
             <a href={withBasePath("/contact/")} className="btn btn-pill btn-glass-light">
-              Talk to us
+              {translate("Talk to us")}
             </a>
           </div>
         </div>
@@ -159,15 +161,15 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">{industry.introTitle}</h2>
+            <h2 className="section-title">{translate(industry.introTitle)}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              {industry.name}, seen through the systems that make it work.
+              {translate(`${industry.name}, seen through the systems that make it work.`)}
             </p>
           </div>
           <div>
             <div className="arc-industry-tokens">
-              <ExpandableText lines={4}>
-                <p>{industry.intro}</p>
+              <ExpandableText lines={4} moreLabel={translate("Read more")} lessLabel={translate("Show less")}>
+                <p>{translate(industry.intro)}</p>
               </ExpandableText>
             </div>
             <div
@@ -183,7 +185,7 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
             >
               <Image
                 src={industry.image}
-                alt={industry.imageAlt}
+                alt={translate(industry.imageAlt)}
                 fill
                 sizes="(max-width: 900px) 100vw, 50vw"
                 style={{ objectFit: "cover" }}
@@ -206,17 +208,17 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       >
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">Key solutions</h2>
+            <h2 className="section-title">{translate("Key solutions")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              What we deliver in {industry.name}.
+              {translate(`What we deliver in ${industry.name}.`)}
             </p>
           </div>
           <ArcAccordion
             defaultOpen={-1}
             size="lg"
             items={industry.solutions.map((solution) => ({
-              title: solution.title,
-              content: solution.desc,
+              title: translate(solution.title),
+              content: translate(solution.desc),
             }))}
           />
         </div>
@@ -227,8 +229,9 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       {/* Impact — count-up numbers adapted from the design-master stats band. */}
       <IndustryStats
         stats={industry.stats}
-        title="Industry impact"
-        description="A few of the outcomes our work has produced in this sector."
+        title={translate("Industry impact")}
+        description={translate("A few of the outcomes our work has produced in this sector.")}
+        tr={translate}
       />
 
       <SectionDivider />
@@ -247,8 +250,8 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
           } as CSSProperties}
         >
           <LogoMarquee
-            title={`The stack behind ${industry.name}`}
-            description="The clouds, data systems and frameworks this sector's work runs on."
+            title={translate(`The stack behind ${industry.name}.`)}
+            description={translate("The clouds, data systems and frameworks this sector's work runs on.")}
             brands={getStack(industry.slug)}
             tone="mono"
           />
@@ -261,9 +264,9 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       <section className="section">
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div>
-            <h2 className="section-title">Explore other industries</h2>
+            <h2 className="section-title">{translate("Explore other industries")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              The same engineering discipline, applied in a different context.
+              {translate("The same engineering discipline, applied in a different context.")}
             </p>
           </div>
           <div style={{ borderTop: "1px solid var(--border)" }}>
@@ -286,7 +289,7 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
                   <span style={{ fontSize: 12, color: "var(--muted)", fontVariantNumeric: "tabular-nums" }}>
                     {item.index}
                   </span>
-                  <span className="subheading">{item.name}</span>
+                  <span className="subheading">{translate(item.name)}</span>
                 </span>
                 <ArrowUpRight aria-hidden="true" size={20} strokeWidth={1.5} />
               </a>
@@ -302,14 +305,14 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       >
         <div className="container">
           <h2 className="section-title" style={{ color: "var(--bg)" }}>
-            {industry.ctaTitle}
+            {translate(industry.ctaTitle)}
           </h2>
           <p className="body-lg" style={{ marginTop: 16, color: "color-mix(in srgb, var(--bg) 70%, transparent)" }}>
-            {industry.ctaLead}
+            {translate(industry.ctaLead)}
           </p>
           <div style={{ marginTop: 32 }}>
             <a href={withBasePath("/contact/")} className="btn btn-pill btn-white">
-              Contact Us
+              {translate("Contact Us")}
             </a>
           </div>
         </div>
@@ -318,7 +321,7 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
       <SiteFooter
         className="site-footer-inverted"
         brand={{ name: "Shuroq", href: "/", mark: footerBrandMark }}
-        tagline="Technology Services & Digital Engineering Company. Empowering businesses with cutting-edge technology solutions."
+        tagline={translate("Technology Services & Digital Engineering Company. Empowering businesses with cutting-edge technology solutions.")}
         columns={footerColumns}
         legal={footerLegal}
         socials={footerSocials}
@@ -329,7 +332,7 @@ export function IndustryPage({ industry, related }: IndustryPageProps) {
 
       <section
         className="relative h-[68vh] min-h-[520px] w-full overflow-hidden"
-        aria-label="Shuroq closing footer"
+        aria-label={translate("Shuroq closing footer")}
       >
         <AnimatedFooter
           headingLines={["Shuroq"]}

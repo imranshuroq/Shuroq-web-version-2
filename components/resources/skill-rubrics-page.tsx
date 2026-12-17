@@ -48,7 +48,23 @@ const footerLegal = [
   { label: "Terms", href: "/terms/" },
 ];
 
-export default function SkillRubricsPage() {
+export default function SkillRubricsPage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
+  const translatedFooterColumns = footerColumns.map((column) => ({
+    ...column,
+    title: translate(column.title),
+    links: column.links.map((link) => ({ ...link, label: translate(link.label) })),
+  }));
+  const translatedFooterLegal = footerLegal.map((link) => ({
+    ...link,
+    label: translate(link.label),
+  }));
+  const competencyTotal = rubricRoles.reduce(
+    (total, role) => total + role.competencies.length,
+    0,
+  );
+  const audience = rubricAudience.map((item) => translate(item));
+
   return (
     <main className={`${styles.page} arc-industry-tokens arc-service-tokens`}>
       <SiteNav />
@@ -57,54 +73,50 @@ export default function SkillRubricsPage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className={styles.badge}>Cloud native skills framework</p>
+              <p className={styles.badge}>{translate("Cloud native skills framework")}</p>
               <h1 id="rubrics-title">
-                Build the right cloud team with role-based skill rubrics
+                {translate("Build the right cloud team with role-based skill rubrics")}
               </h1>
               <p className={styles.heroLead}>
-                Standardize how you hire, evaluate, and grow cloud-native talent
-                with practical skill rubrics aligned to real production work.
+                {translate("Standardize how you hire, evaluate, and grow cloud-native talent with practical skill rubrics aligned to real production work.")}
               </p>
               <div className={styles.heroActions}>
                 <Link href="#role-rubrics" className="btn btn-pill btn-black">
-                  Explore rubrics
+                  {translate("Explore rubrics")}
                 </Link>
                 <Link href="/contact" className="btn btn-pill btn-glass-dark">
-                  Talk to us
+                  {translate("Talk to us")}
                 </Link>
               </div>
             </div>
 
-            <aside className={styles.scorecard} aria-label="What a rubric contains">
-              <h2>What a rubric holds</h2>
+            <aside className={styles.scorecard} aria-label={translate("What a rubric contains")}>
+              <h2>{translate("What a rubric holds")}</h2>
               <dl>
                 <div>
-                  <dt>Roles covered</dt>
-                  <dd>{rubricRoles.length} cloud-native roles</dd>
+                  <dt>{translate("Roles covered")}</dt>
+                  <dd>{translate(`${rubricRoles.length} cloud-native roles`)}</dd>
                 </div>
                 <div>
-                  <dt>Competency areas</dt>
-                  <dd>
-                    {rubricRoles.reduce((total, role) => total + role.competencies.length, 0)}{" "}
-                    in total
-                  </dd>
+                  <dt>{translate("Competency areas")}</dt>
+                  <dd>{translate(`${competencyTotal} in total`)}</dd>
                 </div>
                 <div>
-                  <dt>Proficiency levels</dt>
-                  <dd>Working, working to advanced, advanced</dd>
+                  <dt>{translate("Proficiency levels")}</dt>
+                  <dd>{translate("Working, working to advanced, advanced")}</dd>
                 </div>
                 <div>
-                  <dt>Evidence</dt>
-                  <dd>What good looks like, per area</dd>
+                  <dt>{translate("Evidence")}</dt>
+                  <dd>{translate("What good looks like, per area")}</dd>
                 </div>
               </dl>
             </aside>
           </div>
 
           <div className={styles.audience}>
-            {rubricAudience.map((item) => (
-              <div className={styles.audienceItem} key={item}>
-                <strong>For</strong>
+            {audience.map((item, index) => (
+              <div className={styles.audienceItem} key={rubricAudience[index]}>
+                <strong>{translate("For")}</strong>
                 <span>{item}</span>
               </div>
             ))}
@@ -115,10 +127,9 @@ export default function SkillRubricsPage() {
       <section className={styles.benefits} aria-labelledby="rubrics-benefits">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rubrics-benefits">How skill rubrics help you</h2>
+            <h2 id="rubrics-benefits">{translate("How skill rubrics help you")}</h2>
             <p>
-              Get the right cloud skills in minutes, not days — move from
-              subjective assessment to measurable capability planning.
+              {translate("Get the right cloud skills in minutes, not days — move from subjective assessment to measurable capability planning.")}
             </p>
           </header>
           <div className={styles.benefitGrid}>
@@ -127,8 +138,8 @@ export default function SkillRubricsPage() {
                 <span className={styles.benefitIndex}>
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
+                <h3>{translate(benefit.title)}</h3>
+                <p>{translate(benefit.text)}</p>
               </article>
             ))}
           </div>
@@ -139,19 +150,17 @@ export default function SkillRubricsPage() {
         <div className="container">
           <div className={styles.rubricsHead}>
             <header className={styles.lead}>
-              <h2 id="rubrics-role-title">Role based skill rubrics</h2>
+              <h2 id="rubrics-role-title">{translate("Role based skill rubrics")}</h2>
               <p>
-                Expand a role to see its competency areas, the level expected, and
-                the evidence a hiring manager should look for.
+                {translate("Expand a role to see its competency areas, the level expected, and the evidence a hiring manager should look for.")}
               </p>
             </header>
             <p className={styles.rubricsNote}>
-              Expand a role to compare the areas you want to talk about in an
-              interview or a growth plan.
+              {translate("Expand a role to compare the areas you want to talk about in an interview or a growth plan.")}
             </p>
           </div>
           <div className={styles.rubricTable}>
-            <SkillRubricsTable />
+            <SkillRubricsTable tr={tr} />
           </div>
         </div>
       </section>
@@ -159,23 +168,17 @@ export default function SkillRubricsPage() {
       <section className={styles.weights} aria-labelledby="rubrics-weights">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rubrics-weights">Where the rubric puts its weight</h2>
+            <h2 id="rubrics-weights">{translate("Where the rubric puts its weight")}</h2>
             <p>
-              A rubric built by cloud-native experts, for cloud-native teams.
-              These frameworks reflect field-tested expectations from real
-              delivery environments.
+              {translate("A rubric built by cloud-native experts, for cloud-native teams. These frameworks reflect field-tested expectations from real delivery environments.")}
             </p>
           </header>
           <div className={styles.weightsInner}>
             <p style={{ margin: 0, color: "var(--muted)", fontSize: 16, lineHeight: 1.65 }}>
-              Each tile is one competency area, sized by the share of the role it
-              takes. A site reliability engineer spends more time on incident
-              response than on writing a post-incident review — and a rubric
-              that pretends otherwise will not survive contact with a real
-              hiring loop.
+              {translate("Each tile is one competency area, sized by the share of the role it takes. A site reliability engineer spends more time on incident response than on writing a post-incident review — and a rubric that pretends otherwise will not survive contact with a real hiring loop.")}
             </p>
             <div className={styles.weightsPanel}>
-              <SkillRubricsWeights />
+              <SkillRubricsWeights tr={tr} />
             </div>
           </div>
         </div>
@@ -184,14 +187,14 @@ export default function SkillRubricsPage() {
       <section className={styles.faq} aria-labelledby="rubrics-faq">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rubrics-faq">Frequently asked questions</h2>
-            <p>What teams ask before they adopt a rubric.</p>
+            <h2 id="rubrics-faq">{translate("Frequently asked questions")}</h2>
+            <p>{translate("What teams ask before they adopt a rubric.")}</p>
           </header>
           <div className={styles.faqList}>
             {rubricFaq.map((item) => (
               <details key={item.question}>
-                <summary>{item.question}</summary>
-                <p>{item.answer}</p>
+                <summary>{translate(item.question)}</summary>
+                <p>{translate(item.answer)}</p>
               </details>
             ))}
           </div>
@@ -202,18 +205,17 @@ export default function SkillRubricsPage() {
         <div className="container">
           <div className={styles.ctaInner}>
             <div>
-              <h2 id="rubrics-cta">Bring a rubric to your next hiring bar</h2>
+              <h2 id="rubrics-cta">{translate("Bring a rubric to your next hiring bar")}</h2>
               <p>
-                We adapt the categories and levels to your role architecture and
-                technology stack.
+                {translate("We adapt the categories and levels to your role architecture and technology stack.")}
               </p>
             </div>
             <div className={styles.ctaActions}>
               <Link href="/contact" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="/fission" className="btn btn-pill btn-glass-light">
-                Find talent on Fission
+                {translate("Find talent on Fission")}
               </Link>
             </div>
           </div>
@@ -223,16 +225,16 @@ export default function SkillRubricsPage() {
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={translatedFooterColumns}
+        legal={translatedFooterLegal}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

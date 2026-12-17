@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import BlogsPage from "@/components/resources/blogs-page";
+import BlogsBody from "./blogs-body";
 
 export const metadata: Metadata = {
   title: "Blogs · Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Insights and engineering notes from the Shuroq teams: product engineering, platform engineering, SRE, DevSecOps and observability.",
 };
 
-export default function BlogsRoute() {
-  return <BlogsPage />;
+export default function Page() {
+  return <BlogsBody />;
 }

@@ -29,6 +29,8 @@ export interface CountdownProps {
   label?: string;
   /** Clock source in epoch milliseconds. Pass a server-synced clock when the visitor's device time cannot be trusted. */
   clock?: () => number;
+  /** Translator for unit names, labels and the default complete label. */
+  translate?: (text: string) => string;
   ref?: Ref<HTMLDivElement>;
   className?: string;
 }
@@ -110,7 +112,10 @@ function Wheel({ digit, base, delay, reduced }: { digit: number; base: number; d
   </motion.span>;
 }
 
-export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "large", completeLabel = "Live now", onComplete, label = "Time remaining", clock = systemClock, ref, className }: CountdownProps) {
+export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "large", completeLabel, onComplete, label, clock = systemClock, translate = (text: string) => text, ref, className }: CountdownProps) {
+  const doneLabel = completeLabel ?? translate("Live now");
+  const ariaLabel = label ?? translate("Time remaining");
+  const unitName = (unit: CountdownUnit, form: 0 | 1 | 2) => (form === 1 ? NAMES[unit][1] : translate(NAMES[unit][form]));
   const root = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => root.current as HTMLDivElement);
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -182,17 +187,17 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
     return () => observer.disconnect();
   }, [height, reduced, width]);
 
-  const spoken = complete ? (typeof completeLabel === "string" ? completeLabel : "Complete") : pending ? "" : parts.filter((part, index) => part.value > 0 || index === parts.length - 1).filter(part => seconds < 60 || part.unit !== "seconds").map(part => `${part.value} ${part.value === 1 ? NAMES[part.unit][2] : `${NAMES[part.unit][2]}s`}`).join(", ");
+  const spoken = complete ? (typeof doneLabel === "string" ? doneLabel : translate("Complete")) : pending ? "" : parts.filter((part, index) => part.value > 0 || index === parts.length - 1).filter(part => seconds < 60 || part.unit !== "seconds").map(part => `${part.value} ${unitName(part.unit, 2)}`).join(", ");
   const swap = reduced
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: motionTokens.duration.fast } }
     : { initial: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)` }, animate: { opacity: 1, scale: 1, filter: "blur(0px)" }, exit: { opacity: 0, scale: .92, filter: `blur(${motionTokens.blur.soft}px)`, transition: { duration: motionTokens.duration.fast } }, transition: spring.morph };
 
-  return <div ref={root} className={[styles.countdown, className].filter(Boolean).join(" ")} data-variant={variant} data-complete={complete || undefined} data-pending={pending || undefined} role="timer" aria-label={label}>
+  return <div ref={root} className={[styles.countdown, className].filter(Boolean).join(" ")} data-variant={variant} data-complete={complete || undefined} data-pending={pending || undefined} role="timer" aria-label={ariaLabel}>
     <motion.div className={styles.shell} style={{ width, height }}>
       <div ref={content} className={styles.content} aria-hidden="true">
         <AnimatePresence mode="popLayout" initial={false}>
           {complete
-            ? <motion.span key="done" className={styles.done} {...swap}><span className={styles.pulse} />{completeLabel}</motion.span>
+            ? <motion.span key="done" className={styles.done} {...swap}><span className={styles.pulse} />{doneLabel}</motion.span>
             : <motion.span key="running" className={styles.units} {...swap}>
               {parts.map((part, group) => {
                 const text = String(part.value).padStart(2, "0");
@@ -203,7 +208,7 @@ export function Countdown({ target, timeZone, units = DEFAULT_UNITS, variant = "
                     <span className={styles.number}><AnimatePresence initial={false}>
                       {[...text].map((char, index) => <Wheel key={`${part.unit}${text.length - index}`} digit={Number(char)} base={bases[index]!} delay={Math.min((group * 2 + index) * stagger.item, .3)} reduced={reduced} />)}
                     </AnimatePresence></span>
-                    <span className={styles.name}>{NAMES[part.unit][compact ? 1 : 0]}</span>
+                    <span className={styles.name}>{compact ? NAMES[part.unit][1] : translate(NAMES[part.unit][0])}</span>
                   </span>
                 </span>;
               })}

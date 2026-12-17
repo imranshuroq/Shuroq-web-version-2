@@ -1,6 +1,5 @@
+import SreConsultancyBody from "./sre-consultancy-body";
 import type { Metadata } from "next";
-import PlatformServicePage from "@/components/services/platform-service-page";
-import { platformServiceDetails } from "@/components/services/platform-service-content";
 
 export const metadata: Metadata = {
   title: "SRE Consultancy — Shuroq",
@@ -9,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SreConsultancyPage() {
-  return <PlatformServicePage service={platformServiceDetails["sre-consultancy"]} />;
+  return <SreConsultancyBody />;
 }

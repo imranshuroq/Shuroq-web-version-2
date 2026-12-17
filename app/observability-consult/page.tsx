@@ -1,6 +1,5 @@
+import ObservabilityConsultBody from "./observability-consult-body";
 import type { Metadata } from "next";
-import PlatformServicePage from "@/components/services/platform-service-page";
-import { platformServiceDetails } from "@/components/services/platform-service-content";
 
 export const metadata: Metadata = {
   title: "Observability — Shuroq",
@@ -9,7 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ObservabilityPage() {
-  return (
-    <PlatformServicePage service={platformServiceDetails["observability-consult"]} />
-  );
+  return <ObservabilityConsultBody />;
 }

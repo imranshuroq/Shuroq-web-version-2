@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ServiceDetailPage from "@/components/services/service-detail-page";
-import { serviceDetails } from "@/components/services/service-detail-content";
+
+import DataAnalyticsBody from "./data-analytics-body";
 
 export const metadata: Metadata = {
   title: "Data Engineering & Analytics — Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Build trusted data pipelines, warehouses, integrations, analytics, and business intelligence with Shuroq.",
 };
 
-export default function DataAnalyticsPage() {
-  return <ServiceDetailPage service={serviceDetails["data-analytics"]} />;
+export default function Page() {
+  return <DataAnalyticsBody />;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import FissionPage from "@/components/marketplace/fission-page";
+import FissionBody from "./fission-body";
 
 export const metadata: Metadata = {
   title: "Fission · AI Marketplace · Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Fission matches you with vetted professionals instantly: transparent pricing, seamless booking, and a marketplace built for people who ship.",
 };
 
-export default function FissionRoute() {
-  return <FissionPage />;
+export default function Page() {
+  return <FissionBody />;
 }

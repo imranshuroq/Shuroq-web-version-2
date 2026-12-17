@@ -13,36 +13,36 @@ import {
 import { FissionMatching } from "./fission-matching";
 import styles from "./product-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
-    title: "Marketplace",
+    title: tr("Marketplace"),
     links: [
-      { label: "Shuroqx", href: "/botkube" },
-      { label: "Nizam", href: "/kubernetes-services" },
-      { label: "Rise", href: "/rise" },
+      { label: tr("Shuroqx"), href: "/botkube" },
+      { label: tr("Nizam"), href: "/kubernetes-services" },
+      { label: tr("Rise"), href: "/rise" },
     ],
   },
   {
-    title: "Resources",
+    title: tr("Resources"),
     links: [
-      { label: "Blogs", href: "/blogs" },
-      { label: "Events", href: "/events" },
-      { label: "Skill Rubrics", href: "/skill-rubrics" },
+      { label: tr("Blogs"), href: "/blogs" },
+      { label: tr("Events"), href: "/events" },
+      { label: tr("Skill Rubrics"), href: "/skill-rubrics" },
     ],
   },
   {
-    title: "Company",
+    title: tr("Company"),
     links: [
-      { label: "About Us", href: "/about" },
-      { label: "The Shuroq Way", href: "/shuroq-way" },
-      { label: "Contact Us", href: "/contact" },
+      { label: tr("About Us"), href: "/about" },
+      { label: tr("The Shuroq Way"), href: "/shuroq-way" },
+      { label: tr("Contact Us"), href: "/contact" },
     ],
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
-  { label: "Privacy", href: "/privacy/" },
-  { label: "Terms", href: "/terms/" },
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
+  { label: tr("Privacy"), href: "/privacy/" },
+  { label: tr("Terms"), href: "/terms/" },
 ];
 
 const steps = [
@@ -76,7 +76,8 @@ const benefits = [
   },
 ];
 
-export default function FissionPage() {
+export default function FissionPage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main className={`${styles.page} arc-industry-tokens arc-service-tokens`}>
       <SiteNav />
@@ -84,27 +85,26 @@ export default function FissionPage() {
       <section className={styles.hero} aria-labelledby="fission-title">
         <div className="container">
           <div className={styles.heroInner}>
-            <p className={styles.eyebrow}>Fission</p>
-            <h1 id="fission-title">The AI marketplace for people who ship</h1>
+            <p className={styles.eyebrow}>{translate("Fission")}</p>
+            <h1 id="fission-title">{translate("The AI marketplace for people who ship")}</h1>
             <p className={styles.heroLead}>
-              Connect with trusted professionals instantly — smart matching,
-              transparent pricing, seamless booking.
+              {translate("Connect with trusted professionals instantly — smart matching, transparent pricing, seamless booking.")}
             </p>
             <div className={styles.matchBar}>
               <div className={styles.matchField}>
-                <span>What you need</span>
-                <strong>A Kubernetes platform for 40 engineers</strong>
+                <span>{translate("What you need")}</span>
+                <strong>{translate("A Kubernetes platform for 40 engineers")}</strong>
               </div>
               <div className={styles.matchField}>
-                <span>When</span>
-                <strong>This quarter</strong>
+                <span>{translate("When")}</span>
+                <strong>{translate("This quarter")}</strong>
               </div>
               <div className={styles.matchField}>
-                <span>Budget</span>
-                <strong>Scoped before booking</strong>
+                <span>{translate("Budget")}</span>
+                <strong>{translate("Scoped before booking")}</strong>
               </div>
               <button type="button" className={styles.matchButton}>
-                Find a match
+                {translate("Find a match")}
               </button>
             </div>
           </div>
@@ -114,14 +114,14 @@ export default function FissionPage() {
       <section className={styles.flow} aria-labelledby="fission-flow">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="fission-flow">How it works</h2>
-            <p>Five steps from a plain description of the work to a booked expert.</p>
+            <h2 id="fission-flow">{translate("How it works")}</h2>
+            <p>{translate("Five steps from a plain description of the work to a booked expert.")}</p>
           </header>
           <ol className={styles.steps}>
             {steps.map((step) => (
               <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <h3>{translate(step.title)}</h3>
+                <p>{translate(step.text)}</p>
               </li>
             ))}
           </ol>
@@ -132,19 +132,17 @@ export default function FissionPage() {
         <div className="container">
           <div className={styles.expertsHead}>
             <header className={styles.lead}>
-              <h2 id="fission-experts">Experts you can book this week</h2>
+              <h2 id="fission-experts">{translate("Experts you can book this week")}</h2>
               <p>
-                Sort by rating, rate, or reviews, and filter by discipline to
-                find the right fit.
+                {translate("Sort by rating, rate, or reviews, and filter by discipline to find the right fit.")}
               </p>
             </header>
             <p className={styles.expertsNote}>
-              Every listing below passed the same vetting: identity, references,
-              and a sample of delivered work.
+              {translate("Every listing below passed the same vetting: identity, references, and a sample of delivered work.")}
             </p>
           </div>
           <div className={styles.expertTable}>
-            <FissionMatching />
+            <FissionMatching tr={translate} />
           </div>
         </div>
       </section>
@@ -152,14 +150,14 @@ export default function FissionPage() {
       <section className={styles.benefits} aria-labelledby="fission-benefits">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="fission-benefits">Key benefits</h2>
-            <p>Why teams book through Fission instead of a spreadsheet of contacts.</p>
+            <h2 id="fission-benefits">{translate("Key benefits")}</h2>
+            <p>{translate("Why teams book through Fission instead of a spreadsheet of contacts.")}</p>
           </header>
           <div className={styles.benefitStrip}>
             {benefits.map((benefit) => (
               <article className={styles.benefit} key={benefit.title}>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
+                <h3>{translate(benefit.title)}</h3>
+                <p>{translate(benefit.text)}</p>
               </article>
             ))}
           </div>
@@ -170,18 +168,17 @@ export default function FissionPage() {
         <div className="container">
           <div className={styles.ctaInner}>
             <div>
-              <h2 id="fission-cta">Find the perfect service provider today.</h2>
+              <h2 id="fission-cta">{translate("Find the perfect service provider today.")}</h2>
               <p>
-                Experience smart matching, transparent pricing, and seamless
-                booking.
+                {translate("Experience smart matching, transparent pricing, and seamless booking.")}
               </p>
             </div>
             <div className={styles.ctaActions}>
               <Link href="/contact" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="/events" className="btn btn-pill btn-glass-light">
-                Meet us at an event
+                {translate("Meet us at an event")}
               </Link>
             </div>
           </div>
@@ -191,16 +188,16 @@ export default function FissionPage() {
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

@@ -39,6 +39,9 @@ export interface ActivityHeatmapProps {
   actions?: ReactNode;
   /** Formatting locale. Fixed by default so server and client render the same labels. */
   locale?: string;
+  /** Ends of the colour legend. */
+  lessLabel?: string;
+  moreLabel?: string;
   className?: string;
 }
 
@@ -156,7 +159,7 @@ function RiseText({ text, reduced, children }: { text: string; reduced: boolean;
   </span>;
 }
 
-export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, color, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", className }: ActivityHeatmapProps) {
+export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBUTIONS, thresholds, color, weekStartsOn = 0, selectedDate = null, onSelectDate, actions, locale = "en-US", lessLabel = "Less", moreLabel = "More", className }: ActivityHeatmapProps) {
   const reduced = useReducedMotionSafe();
   const id = useId();
   // Keyed by its words, so an inline unit object does not rebuild every cell on each render.
@@ -390,7 +393,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
         <span className={styles.srOnly}>{caption}</span>
       </span>
       <span className={styles.scale}>
-      <span className={styles.legendText} aria-hidden="true">Less</span>
+      <span className={styles.legendText} aria-hidden="true">{lessLabel}</span>
       <div className={styles.swatches} role="group" aria-label="Highlight days by level" onKeyDown={onLegendKeyDown}>
         {LEVELS.map(level => <button key={level} type="button" className={styles.swatch} data-level-key={level} data-level={level} tabIndex={level === legendFocus ? 0 : -1}
           aria-pressed={pinned === level} aria-label={`Highlight days with ${ranges[level]}`}
@@ -398,7 +401,7 @@ export function ActivityHeatmap({ days, label, period, unit: unitProp = CONTRIBU
           onPointerEnter={() => previewLevel(level)} onPointerLeave={() => previewLevel(null)}
           onFocus={() => { setLegendFocus(level); previewLevel(level); }} onBlur={() => previewLevel(null)} />)}
       </div>
-      <span className={styles.legendText} aria-hidden="true">More</span>
+      <span className={styles.legendText} aria-hidden="true">{moreLabel}</span>
       </span>
     </div>
 

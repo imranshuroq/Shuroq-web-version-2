@@ -30,6 +30,8 @@ export interface CtaSectionProps {
   points?: string[];
   /** Replaces the split variant's setup card. */
   visual?: ReactNode;
+  /** Translator for the setup card's own chrome (status and step labels). */
+  translate?: (text: string) => string;
   /** Banner only: shows a dismiss button and calls this after it closes. */
   onDismiss?: () => void;
   className?: string;
@@ -62,7 +64,7 @@ function Action({ action, variant, size = "lg", arrow }: { action: CtaAction; va
 }
 
 /** A setup card that ticks through its steps once it scrolls into view. */
-function SetupVisual({ reduced }: { reduced: boolean }) {
+function SetupVisual({ reduced, translate = (text: string) => text }: { reduced: boolean; translate?: (text: string) => string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: .5 });
   const total = ctaSetup.steps.length;
@@ -80,8 +82,8 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
       <span className={styles.workspaceMark}>{ctaSetup.workspace.charAt(0)}</span>
       <span className={styles.setupTitle}>{ctaSetup.workspace}</span>
       <span className={styles.setupStatus}>
-        <span data-shown={shown < total ? "" : undefined}>Setting up</span>
-        <span data-shown={shown === total ? "" : undefined}>Ready</span>
+        <span data-shown={shown < total ? "" : undefined}>{translate("Setting up")}</span>
+        <span data-shown={shown === total ? "" : undefined}>{translate("Ready")}</span>
       </span>
     </div>
     <div className={styles.progress}><span style={{ transform: `scaleX(${shown / total})` }} /></div>
@@ -90,7 +92,7 @@ function SetupVisual({ reduced }: { reduced: boolean }) {
         const done = index < shown;
         return <li key={label} className={styles.step} data-done={done ? "" : undefined} data-active={index === shown ? "" : undefined}>
           <span className={styles.stepMark}><Check size={12} strokeWidth={2.75} /></span>
-          <span className={styles.stepLabel}>{label}</span>
+          <span className={styles.stepLabel}>{translate(label)}</span>
           {index === total - 1 && <span className={styles.stepFaces}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {ctaSetup.faces.map((src, face) => <img key={src} src={src} alt="" width={22} height={22} style={{ transitionDelay: `${face * 60}ms` }} />)}
@@ -123,6 +125,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
   faces = ctaFaces,
   points,
   visual,
+  translate,
   onDismiss,
   className,
 }, ref) {
@@ -183,7 +186,7 @@ export const CtaSection = forwardRef<HTMLElement, CtaSectionProps>(function CtaS
           viewport={{ once: true, amount: .35 }}
           transition={{ duration: motionTokens.duration.considered, ease: enter }}
         >
-          {visual ?? <SetupVisual reduced={reduced} />}
+          {visual ?? <SetupVisual reduced={reduced} translate={translate} />}
         </motion.div>
       </div>
     </section>;

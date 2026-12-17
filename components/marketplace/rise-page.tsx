@@ -27,36 +27,36 @@ import {
 
 import styles from "./product-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
-    title: "Products",
+    title: tr("Products"),
     links: [
-      { label: "Shuroqx", href: "/botkube" },
-      { label: "Nizam", href: "/kubernetes-services" },
-      { label: "Rise", href: "/rise" },
+      { label: tr("Shuroqx"), href: "/botkube" },
+      { label: tr("Nizam"), href: "/kubernetes-services" },
+      { label: tr("Rise"), href: "/rise" },
     ],
   },
   {
-    title: "Resources",
+    title: tr("Resources"),
     links: [
-      { label: "Blogs", href: "/blogs" },
-      { label: "Events", href: "/events" },
-      { label: "Skill Rubrics", href: "/skill-rubrics" },
+      { label: tr("Blogs"), href: "/blogs" },
+      { label: tr("Events"), href: "/events" },
+      { label: tr("Skill Rubrics"), href: "/skill-rubrics" },
     ],
   },
   {
-    title: "Company",
+    title: tr("Company"),
     links: [
-      { label: "About Us", href: "/about" },
-      { label: "The Shuroq Way", href: "/shuroq-way" },
-      { label: "Contact Us", href: "/contact" },
+      { label: tr("About Us"), href: "/about" },
+      { label: tr("The Shuroq Way"), href: "/shuroq-way" },
+      { label: tr("Contact Us"), href: "/contact" },
     ],
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
-  { label: "Privacy", href: "/privacy/" },
-  { label: "Terms", href: "/terms/" },
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
+  { label: tr("Privacy"), href: "/privacy/" },
+  { label: tr("Terms"), href: "/terms/" },
 ];
 
 const steps = [
@@ -238,7 +238,8 @@ const benefits = [
   },
 ];
 
-export default function RisePage() {
+export default function RisePage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main className={`${styles.page} ${styles.pageRise} arc-industry-tokens arc-service-tokens`}>
       <SiteNav />
@@ -246,28 +247,26 @@ export default function RisePage() {
       <section className={styles.hero} aria-labelledby="rise-title">
         <div className="container">
           <div className={styles.heroInner}>
-            <p className={styles.eyebrow}>Rise · Market Mind</p>
-            <h1 id="rise-title">The marketing workspace that runs itself</h1>
+            <p className={styles.eyebrow}>{translate("Rise · Market Mind")}</p>
+            <h1 id="rise-title">{translate("The marketing workspace that runs itself")}</h1>
             <p className={styles.heroLead}>
-              Rise is Market Mind, an AI marketing operating system. A fleet of
-              specialist agents researches the market, writes the strategy,
-              produces every channel, and queues the work for your approval.
+              {translate("Rise is Market Mind, an AI marketing operating system. A fleet of specialist agents researches the market, writes the strategy, produces every channel, and queues the work for your approval.")}
             </p>
             <div className={styles.matchBar}>
               <div className={styles.matchField}>
-                <span>Brand</span>
-                <strong>Voice, assets, claims</strong>
+                <span>{translate("Brand")}</span>
+                <strong>{translate("Voice, assets, claims")}</strong>
               </div>
               <div className={styles.matchField}>
-                <span>Channels</span>
-                <strong>Social, blog, email, ads</strong>
+                <span>{translate("Channels")}</span>
+                <strong>{translate("Social, blog, email, ads")}</strong>
               </div>
               <div className={styles.matchField}>
-                <span>Cadence</span>
-                <strong>Weekly plan, daily drafts</strong>
+                <span>{translate("Cadence")}</span>
+                <strong>{translate("Weekly plan, daily drafts")}</strong>
               </div>
               <button type="button" className={styles.matchButton}>
-                Open the workspace
+                {translate("Open the workspace")}
               </button>
             </div>
           </div>
@@ -277,27 +276,32 @@ export default function RisePage() {
       <section className={styles.flow} aria-labelledby="rise-flow">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rise-flow">How Rise works</h2>
-            <p>From brand context to a scheduled, approved publishing queue.</p>
+            <h2 id="rise-flow">{translate("How Rise works")}</h2>
+            <p>{translate("From brand context to a scheduled, approved publishing queue.")}</p>
           </header>
           <ol className={styles.steps}>
             {steps.map((step) => (
               <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <h3>{translate(step.title)}</h3>
+                <p>{translate(step.text)}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className={styles.statsWrap} aria-label="Rise by the numbers">
+      <section className={styles.statsWrap} aria-label={translate("Rise by the numbers")}>
         <div className="container">
           <StatsBand
             layout="divided"
-            title="A full marketing team in one workspace"
-            description="Eight specialists, eight channels and a review gate on every draft."
-            stats={riseStats}
+            title={translate("A full marketing team in one workspace")}
+            description={translate("Eight specialists, eight channels and a review gate on every draft.")}
+            stats={riseStats.map((stat) => ({
+              ...stat,
+              label: translate(stat.label),
+              detail: stat.detail ? translate(stat.detail) : stat.detail,
+              context: stat.context ? translate(stat.context) : stat.context,
+            }))}
             palette={[
               "var(--chart-tint-1)",
               "var(--chart-tint-2)",
@@ -312,15 +316,13 @@ export default function RisePage() {
         <div className="container">
           <div className={styles.expertsHead}>
             <header className={styles.lead}>
-              <h2 id="rise-agents-title">The agent fleet</h2>
+              <h2 id="rise-agents-title">{translate("The agent fleet")}</h2>
               <p>
-                Eight specialist agents share one task matrix, one brand context
-                and one approval trail.
+                {translate("Eight specialist agents share one task matrix, one brand context and one approval trail.")}
               </p>
             </header>
             <p className={styles.expertsNote}>
-              You brief the chief of staff. It splits the work, routes it to the
-              specialists, and brings the output back for sign-off.
+              {translate("You brief the chief of staff. It splits the work, routes it to the specialists, and brings the output back for sign-off.")}
             </p>
           </div>
           <div className={styles.agentGrid}>
@@ -328,8 +330,8 @@ export default function RisePage() {
               <Card
                 key={agent.id}
                 className={styles.agentCard}
-                title={agent.name}
-                description={agent.text}
+                title={translate(agent.name)}
+                description={translate(agent.text)}
                 media={
                   <span
                     className={styles.agentGlyph}
@@ -342,7 +344,7 @@ export default function RisePage() {
                     {agentIcons[agent.id]}
                   </span>
                 }
-                meta={<span className={styles.agentRole}>{agent.role}</span>}
+                meta={<span className={styles.agentRole}>{translate(agent.role)}</span>}
               />
             ))}
           </div>
@@ -352,17 +354,16 @@ export default function RisePage() {
       <section className={styles.benefits} aria-labelledby="rise-benefits">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rise-benefits">Why teams run marketing on Rise</h2>
+            <h2 id="rise-benefits">{translate("Why teams run marketing on Rise")}</h2>
             <p>
-              One workspace for the plan, the production and the evidence that it
-              shipped.
+              {translate("One workspace for the plan, the production and the evidence that it shipped.")}
             </p>
           </header>
           <div className={styles.benefitStrip}>
             {benefits.map((benefit) => (
               <article className={styles.benefit} key={benefit.title}>
-                <h3>{benefit.title}</h3>
-                <p>{benefit.text}</p>
+                <h3>{translate(benefit.title)}</h3>
+                <p>{translate(benefit.text)}</p>
               </article>
             ))}
           </div>
@@ -372,15 +373,14 @@ export default function RisePage() {
       <section className={styles.flow} aria-labelledby="rise-channels">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="rise-channels">Channels Rise writes for</h2>
+            <h2 id="rise-channels">{translate("Channels Rise writes for")}</h2>
             <p>
-              Each channel is a first-class target with its own format, length
-              and publishing path. Connect the accounts you already own.
+              {translate("Each channel is a first-class target with its own format, length and publishing path. Connect the accounts you already own.")}
             </p>
           </header>
           <ol className={styles.channelList}>
             {channels.map((channel) => (
-              <li key={channel}>{channel}</li>
+              <li key={channel}>{translate(channel)}</li>
             ))}
           </ol>
         </div>
@@ -390,12 +390,18 @@ export default function RisePage() {
         <div className="container">
           <FaqSection
             variant="accordion"
-            title="Questions about Rise"
-            description="What the workspace does, how the fleet works and where the approval gate sits."
-            items={riseFaq}
+            title={translate("Questions about Rise")}
+            description={translate("What the workspace does, how the fleet works and where the approval gate sits.")}
+            translate={translate}
+            items={riseFaq.map((item) => ({
+              ...item,
+              question: translate(item.question),
+              answer: translate(item.answer),
+              category: item.category ? translate(item.category) : item.category,
+            }))}
             contact={{
-              label: "Ask us directly",
-              description: "If your question is not here, we would rather hear it.",
+              label: translate("Ask us directly"),
+              description: translate("If your question is not here, we would rather hear it."),
               href: "/contact/",
             }}
             className={styles.faqSection}
@@ -407,18 +413,17 @@ export default function RisePage() {
         <div className="container">
           <div className={styles.ctaInner}>
             <div>
-              <h2 id="rise-cta">Give the engine its first brief.</h2>
+              <h2 id="rise-cta">{translate("Give the engine its first brief.")}</h2>
               <p>
-                Bring your brand, your channels and one goal. Rise will bring the
-                plan, the drafts and the queue.
+                {translate("Bring your brand, your channels and one goal. Rise will bring the plan, the drafts and the queue.")}
               </p>
             </div>
             <div className={styles.ctaActions}>
               <Link href="/contact" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="#rise-agents" className="btn btn-pill btn-glass-light">
-                See the agent fleet
+                {translate("See the agent fleet")}
               </Link>
             </div>
           </div>
@@ -428,16 +433,16 @@ export default function RisePage() {
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

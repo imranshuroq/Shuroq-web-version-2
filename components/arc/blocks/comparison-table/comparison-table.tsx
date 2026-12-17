@@ -26,6 +26,18 @@ export interface ComparisonTableProps {
   onCompareWithChange?: (id: string) => void;
   /** Call to action in your column. */
   cta?: { label: string; href?: string; onClick?: () => void; doneLabel?: string };
+  /** Translated chrome labels (falls back to English). */
+  labels?: {
+    included?: string;
+    partial?: string;
+    notIncluded?: string;
+    differencesOnly?: string;
+    feature?: string;
+    showingAll?: string;
+    showingDifferences?: string;
+    compareWith?: string;
+    with?: string;
+  };
   /** Offset for the sticky header, such as the height of a fixed site header. Defaults to 0. */
   stickyTop?: number;
   /** Caps the table height and scrolls it inside the block, with the header sticking to its top. */
@@ -53,7 +65,7 @@ function normalize(value: ComparisonValue | undefined) {
 }
 const keyOf = (value: ComparisonValue | undefined) => { const item = normalize(value); return `${item.value}`; };
 
-function Mark({ value, own, index, reduced }: { value: ComparisonValue | undefined; own: boolean; index: number; reduced: boolean }) {
+function Mark({ value, own, index, reduced, labels }: { value: ComparisonValue | undefined; own: boolean; index: number; reduced: boolean; labels: Required<NonNullable<ComparisonTableProps["labels"]>> }) {
   const { value: v, note } = normalize(value);
   if (typeof v === "string" && v !== "partial") return <span className={styles.text}>{v}</span>;
   if (v === true) return <span className={styles.markWrap}>
@@ -61,14 +73,14 @@ function Mark({ value, own, index, reduced }: { value: ComparisonValue | undefin
       <circle cx="11" cy="11" r="10" />
       <motion.path d="M6.6 11.3l3 3 5.9-6.4" initial={reduced ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, amount: 1 }} transition={{ duration: motionTokens.duration.considered, ease: [...motionTokens.ease.enter], delay: own ? .06 + Math.min(index, 12) * .035 : 0 }} />
     </svg>
-    <span className={styles.srOnly}>Included</span>
+    <span className={styles.srOnly}>{labels.included}</span>
   </span>;
   if (v === "partial") return <span className={styles.markWrap}>
     <svg className={styles.partial} width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>
-    <span className={styles.srOnly}>Partial</span>
+    <span className={styles.srOnly}>{labels.partial}</span>
     {note && <span className={styles.note}>{note}</span>}
   </span>;
-  return <span className={styles.markWrap}><Minus className={styles.cross} size={18} strokeWidth={1.75} aria-hidden="true" /><span className={styles.srOnly}>Not included</span></span>;
+  return <span className={styles.markWrap}><Minus className={styles.cross} size={18} strokeWidth={1.75} aria-hidden="true" /><span className={styles.srOnly}>{labels.notIncluded}</span></span>;
 }
 
 export function ComparisonTable({
@@ -82,11 +94,24 @@ export function ComparisonTable({
   compareWith: compareProp,
   onCompareWithChange,
   cta,
+  labels,
   stickyTop = 0,
   maxHeight,
   stackBelow = 640,
   className,
 }: ComparisonTableProps) {
+  const chrome = {
+    included: "Included",
+    partial: "Partial",
+    notIncluded: "Not included",
+    differencesOnly: "Only differences",
+    feature: "Feature",
+    showingAll: "Showing all rows",
+    showingDifferences: "Showing only rows that differ",
+    compareWith: "Compare",
+    with: "with",
+    ...labels,
+  };
   const reduced = Boolean(useReducedMotion());
   const uid = useId();
   const rootRef = useRef<HTMLElement>(null);
@@ -111,7 +136,7 @@ export function ComparisonTable({
   let rowIndex = 0;
 
   const header = <div role="row" className={styles.headRow}>
-    <div role="columnheader" className={styles.headFeature}><span className={styles.srOnly}>Feature</span></div>
+    <div role="columnheader" className={styles.headFeature}><span className={styles.srOnly}>{chrome.feature}</span></div>
     {visible.map(column => <div key={column === own ? "own" : narrow ? "other" : column.id} role="columnheader" className={styles.headCell} data-own={column === own || undefined}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={column.id} className={styles.headText} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }} transition={smooth}>
@@ -130,13 +155,13 @@ export function ComparisonTable({
           {description && <p className={styles.description}>{description}</p>}
         </div>
         <label className={styles.toggle}>
-          <span>Only differences</span>
+          <span>{chrome.differencesOnly}</span>
           <input type="checkbox" role="switch" checked={differencesOnly} onChange={event => setDifferencesOnly(event.target.checked)} />
           <span className={styles.switch} aria-hidden="true"><span className={styles.thumb} /></span>
         </label>
       </header>
 
-      {narrow && others.length > 1 && <div className={styles.picker} role="group" aria-label={`Compare ${own.name} with`}>
+      {narrow && others.length > 1 && <div className={styles.picker} role="group" aria-label={`${chrome.compareWith} ${own.name} ${chrome.with}`}>
         <LayoutGroup id={`${uid}-picker`}>
           {others.map(column => <button key={column.id} type="button" className={styles.pick} aria-pressed={column.id === compareWith} onClick={() => setCompareWith(column.id)}>
             {column.id === compareWith && <motion.span layoutId="pick" className={styles.pickHighlight} transition={reduced ? { duration: 0 } : morph} />}
@@ -166,7 +191,7 @@ export function ComparisonTable({
                     {visible.map(column => <div key={column === own ? "own" : narrow ? "other" : column.id} role="cell" className={styles.cell} data-own={column === own || undefined}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span key={`${column.id}`} className={styles.cellInner} initial={reduced ? { opacity: 0 } : { opacity: 0, scale: .8 }} animate={{ opacity: 1, scale: 1 }} exit={reduced ? { opacity: 0 } : { opacity: 0, scale: .8 }} transition={snappy}>
-                          <Mark value={row.values[column.id]} own={column === own} index={index} reduced={reduced} />
+                          <Mark value={row.values[column.id]} own={column === own} index={index} reduced={reduced} labels={chrome} />
                         </motion.span>
                       </AnimatePresence>
                     </div>)}
@@ -178,9 +203,9 @@ export function ComparisonTable({
           <div role="rowgroup">
             <div role="row" className={styles.footRow}>
               <div role="cell" className={styles.legend}>
-                <span><svg className={styles.check} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" /><path d="M6.6 11.3l3 3 5.9-6.4" /></svg>Included</span>
-                <span><svg className={styles.partial} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>Partial</span>
-                <span><Minus className={styles.cross} size={14} strokeWidth={1.75} aria-hidden="true" />Not included</span>
+                <span><svg className={styles.check} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" /><path d="M6.6 11.3l3 3 5.9-6.4" /></svg>{chrome.included}</span>
+                <span><svg className={styles.partial} width="16" height="16" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.25" /><path d="M11 1.75a9.25 9.25 0 0 1 0 18.5z" /></svg>{chrome.partial}</span>
+                <span><Minus className={styles.cross} size={14} strokeWidth={1.75} aria-hidden="true" />{chrome.notIncluded}</span>
               </div>
               {visible.map(column => <div key={column.id} role="cell" className={styles.footCell} data-own={column === own || undefined}>
                 {column === own && cta && (cta.href && !cta.onClick
@@ -197,7 +222,7 @@ export function ComparisonTable({
           </div>
         </div>
       </div>
-      <p className={styles.srOnly} aria-live="polite">{differencesOnly ? "Showing only rows that differ" : "Showing all rows"}</p>
+      <p className={styles.srOnly} aria-live="polite">{differencesOnly ? chrome.showingDifferences : chrome.showingAll}</p>
     </div>
   </section>;
 }

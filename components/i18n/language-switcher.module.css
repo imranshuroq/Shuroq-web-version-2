@@ -1,0 +1,153 @@
+/* The language picker.
+ *
+ * It has two shapes. In the glass pill it is a compact control that carries
+ * the pill's ink, exactly like the theme switch beside it. In the mobile menu
+ * it is a labelled row that opens the same list. */
+
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.root[data-variant="menu"] {
+  display: block;
+  width: 100%;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-fg, #111);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 0.35s ease;
+}
+
+.trigger:hover { background: color-mix(in srgb, var(--nav-fg, #111) 12%, transparent); }
+
+.trigger:focus-visible {
+  outline: 2px solid var(--nav-fg, #111);
+  outline-offset: 2px;
+}
+
+/* In the mobile menu the picker sits on the white panel, so it takes the
+   menu's own ink rather than the glass pill's. */
+.root[data-variant="menu"] .trigger {
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 8px 12px;
+  justify-content: flex-start;
+  border-radius: 8px;
+  color: #111;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.root[data-variant="menu"] .trigger:hover { background: rgba(0, 0, 0, 0.05); }
+
+.root[data-variant="menu"] .trigger:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+}
+
+/* The code sits between the globe and the chevron. */
+.code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The chosen language, written the way its speakers write it. */
+.name {
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* In the mobile menu the picker is a labelled row, so the label sits on the
+   left and the language on the right. */
+.root[data-variant="menu"] .trigger {
+  gap: 8px;
+}
+
+.root[data-variant="menu"] .name {
+  margin-inline-start: auto;
+}
+
+.menuLabel {
+  color: var(--muted, #666);
+}
+
+.chevron {
+  flex: none;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chevron[data-open="true"] { transform: rotate(180deg); }
+
+/* The list of languages. In the bar it drops from the control; in the menu
+   it drops from the row and covers the page below it. */
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 70;
+  min-width: 152px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.35);
+  transform-origin: top right;
+}
+
+.root[data-variant="menu"] .menu {
+  inset-inline: 8px auto;
+  min-width: 0;
+  width: calc(100% - 16px);
+  transform-origin: top left;
+}
+
+/* Arabic and French read right to left in places, so the list is anchored
+   to the inline end of the control rather than to the right edge. */
+[dir="rtl"] .menu { transform-origin: top left; }
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #2a2a2a;
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.option:hover { background: rgba(0, 0, 0, 0.05); color: #000; }
+
+.option[data-active="true"] { color: #000; font-weight: 600; }
+
+.nativeName { min-width: 0; }
+
+.check { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}

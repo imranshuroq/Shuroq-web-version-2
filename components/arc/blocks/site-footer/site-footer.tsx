@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useId, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -9,6 +9,8 @@ import { BrandWordmark } from "@/components/brand/brand";
 import { withBasePath } from "@/lib/base-path";
 import SegmentedControl from "../../segmented-control/segmented-control";
 import { motionTokens } from "../../lib/motion-tokens";
+import { useLanguage } from "@/components/i18n/language-provider";
+import { footerLabelKeys } from "@/components/i18n/translations";
 import styles from "./site-footer.module.css";
 
 export type SiteFooterVariant = "columns" | "minimal" | "logo";
@@ -69,8 +71,28 @@ const exampleLegal: SiteFooterLink[] = [{ label: "Privacy" }, { label: "Terms" }
 const exampleSocials: SiteFooterLink[] = [{ label: "X", external: true }, { label: "GitHub", external: true }, { label: "LinkedIn", external: true }];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * The footer's own labels, translated.
+ *
+ * Every page declares its own column arrays, and they all repeat the same
+ * handful of links. Rather than make twenty files carry translation keys,
+ * the footer looks its own label up: an English string it knows becomes a
+ * translated one, and anything else is left exactly as the page wrote it.
+ */
+function useFooterLabel() {
+  const { t } = useLanguage();
+  return useCallback(
+    (label: string) => {
+      const key = footerLabelKeys[label];
+      return key ? t(key) : label;
+    },
+    [t],
+  );
+}
+
 function FooterLink({ link, onNavigate, className }: { link: SiteFooterLink; onNavigate?: (link: SiteFooterLink) => void; className?: string }) {
-  const content = <>{link.label}{link.external && <ArrowUpRight className={styles.external} size={13} strokeWidth={2} aria-hidden="true" />}</>;
+  const translate = useFooterLabel();
+  const content = <>{translate(link.label)}{link.external && <ArrowUpRight className={styles.external} size={13} strokeWidth={2} aria-hidden="true" />}</>;
   const onClick = () => onNavigate?.(link);
   if (link.href) return <a className={className ?? styles.link} href={withBasePath(link.href)} onClick={onClick} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{content}</a>;
   return <button type="button" className={className ?? styles.link} onClick={onClick}>{content}</button>;
@@ -161,6 +183,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
 }, ref) {
   const reduced = !!useReducedMotion();
   const gradientId = useId().replace(/:/g, "");
+  const translate = useFooterLabel();
   const wordmarkNode = (
     <a
       href={withBasePath(brand.href ?? "/")}
@@ -178,6 +201,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
     ? <a className={styles.status} href={withBasePath(status.href)} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label, href: status.href })}><span className={styles.statusDot} aria-hidden="true" />{status.label}</a>
     : <button type="button" className={styles.status} data-tone={status.tone ?? "success"} onClick={() => onNavigate?.({ label: status.label })}><span className={styles.statusDot} aria-hidden="true" />{status.label}</button>);
   const socialNode = socials.length > 0 && <ul className={styles.inline} aria-label="Social">{socials.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>;
+  const translatedTagline = translate(tagline);
   const legalRow = <div className={styles.bottom}>
     <div className={styles.bottomStart}>
       <span className={styles.copyright}>© {year} {brand.name}</span>
@@ -187,7 +211,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
   </div>;
   const columnNav = <nav className={styles.columns} aria-label="Footer">
     {columns.map(column => <div key={column.title} className={styles.column}>
-      <h2>{column.title}</h2>
+      <h2>{translate(column.title)}</h2>
       <ul>{column.links.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul>
     </div>)}
   </nav>;
@@ -200,7 +224,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
         <nav aria-label="Footer"><ul className={styles.inline}>{rowLinks.map(link => <li key={link.label}><FooterLink link={link} onNavigate={onNavigate} /></li>)}</ul></nav>
       </div>
       <div className={styles.minimalRow}>
-        <span className={styles.copyright}>© {year} {brand.name}. {tagline}</span>
+        <span className={styles.copyright}>© {year} {brand.name}. {translatedTagline}</span>
         <div className={styles.bottomEnd}>{statusNode}{socialNode}</div>
       </div>
     </footer>;
@@ -210,7 +234,7 @@ export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function Site
     <div className={styles.top}>
       <div className={styles.intro}>
         {brandWithMark}
-        {tagline && <p className={styles.tagline}>{tagline}</p>}
+        {tagline && <p className={styles.tagline}>{translatedTagline}</p>}
         {newsletter && variant === "columns" && <Newsletter {...newsletter} />}
       </div>
       {columnNav}

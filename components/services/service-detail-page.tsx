@@ -15,7 +15,7 @@ import {
 import type { ServiceDetailData } from "./service-detail-content";
 import styles from "./service-detail-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
     title: "Services",
     links: [
@@ -37,7 +37,7 @@ const footerColumns: SiteFooterColumn[] = [
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
 ];
@@ -64,9 +64,12 @@ const analyticsTags = ["Pipelines", "Platforms", "Reporting", "Forecasting", "Go
 
 export default function ServiceDetailPage({
   service,
+  tr,
 }: {
   service: ServiceDetailData;
+  tr?: (text: string) => string;
 }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main className={styles.page} data-service={service.slug}>
       <SiteNav />
@@ -74,21 +77,21 @@ export default function ServiceDetailPage({
       <section className={styles.hero} aria-labelledby={`${service.slug}-title`}>
         <div className={`container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 id={`${service.slug}-title`}>{service.title}</h1>
-            <p>{service.description}</p>
+            <h1 id={`${service.slug}-title`}>{translate(service.title)}</h1>
+            <p>{translate(service.description)}</p>
             <div className={styles.heroActions}>
               <Link href="/contact/" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="/services/" className={styles.backLink}>
-                All services <span aria-hidden="true">↗</span>
+                {translate("All services")} <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
           <figure className={styles.heroArtwork}>
             <Image
               src={service.image}
-              alt={service.imageAlt}
+              alt={translate(service.imageAlt)}
               width={service.image.endsWith(".svg") ? 640 : 768}
               height={service.image.endsWith(".svg") ? 800 : 960}
               priority
@@ -101,15 +104,15 @@ export default function ServiceDetailPage({
       <section className={styles.capabilities} aria-labelledby={`${service.slug}-capabilities`}>
         <div className={`container ${styles.sectionInner}`}>
           <header className={styles.sectionHeading}>
-            <h2 id={`${service.slug}-capabilities`}>{service.capabilitiesTitle}</h2>
-            <p>{service.capabilitiesIntro}</p>
+            <h2 id={`${service.slug}-capabilities`}>{translate(service.capabilitiesTitle)}</h2>
+            <p>{translate(service.capabilitiesIntro)}</p>
           </header>
           {service.slug === "cutting-edge" ? (
             <div className={styles.componentGrid}>
               {service.capabilities.map((capability) => (
                 <article className={`${styles.capability} ${styles.componentCapability}`} key={capability.title}>
-                  <h3>{capability.title}</h3>
-                  <p>{capability.description}</p>
+                  <h3>{translate(capability.title)}</h3>
+                  <p>{translate(capability.description)}</p>
                 </article>
               ))}
             </div>
@@ -130,8 +133,8 @@ export default function ServiceDetailPage({
             <MotionCards
               items={service.capabilities.map((capability, index) => ({
                   id: `${service.slug}-${index}`,
-                  title: capability.title,
-                  description: capability.description,
+                  title: translate(capability.title),
+                  description: translate(capability.description),
                 }))}
               showFilter={false}
               columns={2}
@@ -143,10 +146,10 @@ export default function ServiceDetailPage({
             <div className={styles.litBentoWrap}>
               <LitBento
                 items={service.capabilities.map((capability, index) => ({
-                  title: capability.title,
-                  description: capability.description,
+                  title: translate(capability.title),
+                  description: translate(capability.description),
                   visual: <FeatureVisual kind={dataVisualKinds[index] ?? "quality"} />,
-                  tags: [analyticsTags[index] ?? "Data"],
+                  tags: [translate(analyticsTags[index] ?? "Data")],
                 }))}
                 filterMode
                 className={styles.dataGrid}
@@ -158,8 +161,8 @@ export default function ServiceDetailPage({
                 return (
                   <article className={styles.capability} key={capability.title}>
                     <div>
-                      <h3>{capability.title}</h3>
-                      <p>{capability.description}</p>
+                      <h3>{translate(capability.title)}</h3>
+                      <p>{translate(capability.description)}</p>
                     </div>
                   </article>
                 );
@@ -172,14 +175,14 @@ export default function ServiceDetailPage({
       <section className={styles.approach} aria-labelledby={`${service.slug}-approach`}>
         <div className={`container ${styles.sectionInner}`}>
           <header className={styles.sectionHeading}>
-            <h2 id={`${service.slug}-approach`}>{service.approachTitle}</h2>
-            <p>{service.approachIntro}</p>
+            <h2 id={`${service.slug}-approach`}>{translate(service.approachTitle)}</h2>
+            <p>{translate(service.approachIntro)}</p>
           </header>
           {service.slug === "automate" ? (
             <Timeline
               items={service.approach.map((step) => ({
-                title: step.title,
-                description: step.description,
+                title: translate(step.title),
+                description: translate(step.description),
               }))}
               color="var(--fg)"
               distance={18}
@@ -189,8 +192,8 @@ export default function ServiceDetailPage({
             <ol className={styles.approachList}>
               {service.approach.map((step) => (
                 <li key={step.title}>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
+                  <h3>{translate(step.title)}</h3>
+                  <p>{translate(step.description)}</p>
                 </li>
               ))}
             </ol>
@@ -201,11 +204,11 @@ export default function ServiceDetailPage({
       <section className={styles.contactBand}>
         <div className={`container ${styles.contactInner}`}>
           <div>
-            <h2>{service.closingTitle}</h2>
-            <p>{service.closingText}</p>
+            <h2>{translate(service.closingTitle)}</h2>
+            <p>{translate(service.closingText)}</p>
           </div>
           <Link href="/contact/" className="btn btn-pill btn-white">
-            Start a conversation <span aria-hidden="true">↗</span>
+            {translate("Start a conversation")} <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </section>
@@ -213,16 +216,16 @@ export default function ServiceDetailPage({
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

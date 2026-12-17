@@ -39,10 +39,12 @@ export function ServiceWorkflowFigure({
   kind,
   description,
   appearance = "light",
+  tr,
 }: {
   kind: ServiceWorkflowKind;
   description: string;
   appearance?: "light" | "dark";
+  tr?: (text: string) => string;
 }) {
   const workflow = workflows[kind];
 
@@ -53,8 +55,8 @@ export function ServiceWorkflowFigure({
       aria-label={description}
     >
       <header className={styles.workflowFigureHeader}>
-        <p>How the work moves</p>
-        <h3>{workflow.title}</h3>
+        <p>{tr?.("How the work moves")}</p>
+        <h3>{tr?.(workflow.title)}</h3>
       </header>
       <ol className={styles.workflowSteps}>
         {workflow.stages.map((stage, index) => (
@@ -63,15 +65,15 @@ export function ServiceWorkflowFigure({
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className={styles.workflowStepCopy}>
-              <h4>{stage.name}</h4>
-              <p>{stage.description}</p>
+              <h4>{tr?.(stage.name)}</h4>
+              <p>{tr?.(stage.description)}</p>
             </div>
           </li>
         ))}
       </ol>
       <figcaption className={styles.workflowFigureFoot}>
         <span className={styles.workflowFootSignal} aria-hidden="true" />
-        One connected path. Clear ownership at every stage.
+        {tr?.("One connected path. Clear ownership at every stage.")}
       </figcaption>
     </figure>
   );

@@ -628,6 +628,29 @@ img { max-width: 100%; display: block; }
   --liquid-glass-rim-dark: rgba(0, 0, 0, 0.28);
 }
 
+/* The language picker, in the glass pill. It reads as part of the pill, the
+   same way the theme switch beside it does: no fill, no border, and the
+   pill's own ink. */
+.nav-language-toggle {
+  display: inline-flex;
+  color: var(--nav-fg);
+  transition: color 0.35s ease;
+}
+
+/* Below the desktop breakpoint the mobile menu carries its own language
+   picker at the foot, so the one in the bar would be a second control for
+   the same thing. */
+@media (max-width: 1023px) {
+  .nav-language-toggle { display: none; }
+}
+
+/* The logger and the arrow that turns over with the menu. */
+.mobile-menu-language {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
 /* The Arc switch brings its own control tokens. In the nav it should read as
    part of the glass pill, not as a second surface inside it: no fill, no
    border, and the nav's tone for the icon. */
@@ -874,7 +897,9 @@ html:not(.dark) .hero-gradient-bg .hero-headline { color: #111; }
   position: absolute;
   z-index: 2;
   top: 8%;
-  right: 0;
+  /* Logical so the wordmark mirrors to the inline end in RTL, keeping the
+     hero copy (inline start) clear of it instead of overlapping. */
+  inset-inline-end: 0;
   width: 58%;
   height: 80%;
   pointer-events: none;
@@ -964,7 +989,7 @@ html:not(.dark) .hero-gradient-bg .btn-glass-light {
   display: inline-block;
   width: 3px;
   height: 0.72em;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   vertical-align: -0.06em;
   background: currentColor;
   animation: hero-caret 1.05s steps(1, end) infinite;
@@ -985,7 +1010,7 @@ html:not(.dark) .hero-gradient-bg .btn-glass-light {
   .hero-ascii-word {
     top: auto;
     bottom: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 100%;
     height: 120px;
     opacity: 0.5;
@@ -1379,7 +1404,7 @@ html[data-theme-motion="rise"]::view-transition-new(root) { animation-name: them
 .hero-ascii-word .brand-wordmark-forced-light {
   position: absolute;
   top: 50%;
-  right: 6%;
+  inset-inline-end: 6%;
   width: min(84%, 580px);
   transform: translateY(-50%);
 }
@@ -1398,12 +1423,12 @@ html[data-theme-motion="rise"]::view-transition-new(root) { animation-name: them
 .about-hero .hero-ascii-word .brand-wordmark-set {
   position: absolute;
   top: 50%;
-  right: 32%;
+  inset-inline-end: 32%;
   width: var(--hero-logo-width);
   transform: translateY(-50%);
 }
 .about-hero .hero-ascii-word .brand-wordmark-forced-light {
-  right: 32%;
+  inset-inline-end: 32%;
   width: var(--hero-logo-width);
 }
 .about-hero .hero-ascii-word .brand-wordmark-set .brand-wordmark { width: 100%; }
@@ -1461,7 +1486,7 @@ main section[class*="hero"]::after {
 /* Keep the lockup a little more restrained and inset from the right edge on
    the shared hero layouts. The About page uses its narrower custom position. */
 .hero-ascii-word .brand-wordmark-set {
-  right: 10%;
+  inset-inline-end: 10%;
   width: min(76%, 520px);
 }
 .hero-ascii-word .brand-wordmark-set .brand-wordmark { width: 100%; }
@@ -1504,4 +1529,55 @@ main section[class*="hero"]::after {
     right: 8%;
     width: min(60vw, 340px);
   }
+}
+
+/* ── Languages ─────────────────────────────────────────────────────────────
+   The site ships in English, Arabic, Chinese and French. The language is a
+   browser preference, so it is applied on <html> as `lang` and `dir`.
+   Nothing here changes the layout of the English site: the rules below only
+   take effect once the visitor picks another language. */
+
+/* Arabic and Chinese need a face that carries their glyphs. Manrope and
+   Caveat are Latin-only, so the stack falls back to the system face for
+   those scripts: Segoe UI covers Arabic on Windows, Microsoft YaHei and
+   PingFang SC cover Chinese. */
+html[lang="ar"] {
+  --font-body: "Segoe UI", "Noto Sans Arabic", "Dubai", Tahoma, "Arabic Typesetting", system-ui, sans-serif;
+  --font-display: "Segoe UI", "Noto Sans Arabic", "Dubai", Tahoma, "Arabic Typesetting", system-ui, sans-serif;
+  --font-mono: "Segoe UI Mono", "Noto Sans Arabic", ui-monospace, monospace;
+}
+
+html[lang="zh"] {
+  --font-body: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-display: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", system-ui, sans-serif;
+  --font-mono: "Microsoft YaHei Mono", "Noto Sans SC", ui-monospace, monospace;
+}
+
+/* Tight Latin tracking reads as cramped in Arabic and as broken spacing in
+   Chinese, where the glyphs carry their own rhythm. */
+html[lang="ar"] .display,
+html[lang="ar"] .section-title,
+html[lang="ar"] .mono-label,
+html[lang="ar"] .mono-small,
+html[lang="zh"] .display,
+html[lang="zh"] .section-title,
+html[lang="zh"] .mono-label,
+html[lang="zh"] .mono-small {
+  letter-spacing: normal;
+}
+
+/* Right-to-left. The nav lays its parts out with flexbox and logical
+   padding, so the browser mirrors them on its own. These rules cover the
+   few places that were written with a physical side. */
+[dir="rtl"] .nav-glass [data-slot="navigation-menu-trigger"] {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+[dir="rtl"] .mobile-menu-chevron svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .mobile-menu-chevron[data-open="true"] svg {
+  transform: scaleX(-1) rotate(180deg);
 }

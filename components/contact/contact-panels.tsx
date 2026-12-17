@@ -13,6 +13,8 @@ import {
   type ContactMessage,
 } from "@/components/arc/blocks/contact-section/contact-section";
 import { withBasePath } from "@/lib/base-path";
+import { useText } from "@/components/i18n/language-provider";
+import { contactCopy } from "@/components/i18n/pages/contact";
 
 const ICON = { size: 18, strokeWidth: 1.75, "aria-hidden": true } as const;
 
@@ -26,18 +28,17 @@ const OFFICE_ADDRESS = [
 const MAPS_QUERY =
   "Awfis+Hitech+City+N+Heights,+Siddiq+Nagar,+Gachibowli,+Hyderabad,+Telangana+500081";
 
-const channels: ContactChannel[] = [
+const channels = (tr: (text: string) => string): ContactChannel[] => [
   {
     value: "email",
-    label: "Email",
-    meta: "Replies within one business day",
+    label: tr("Email"),
+    meta: tr("Replies within one business day"),
     icon: <Mail {...ICON} />,
     detail: (
       <>
-        <h3>Email</h3>
+        <h3>{tr("Email")}</h3>
         <p>
-          Write to us with the problem you are trying to solve. We read every
-          message and route it to the engineer who knows that part of the stack.
+          {tr("Write to us with the problem you are trying to solve. We read every message and route it to the engineer who knows that part of the stack.")}
         </p>
         <a className="body" href="mailto:contact@shuroq.com">
           contact@shuroq.com
@@ -47,15 +48,14 @@ const channels: ContactChannel[] = [
   },
   {
     value: "phone",
-    label: "Phone",
-    meta: "Mon to Fri, 09:00 to 18:00 IST",
+    label: tr("Phone"),
+    meta: tr("Mon to Fri, 09:00 to 18:00 IST"),
     icon: <Phone {...ICON} />,
     detail: (
       <>
-        <h3>Phone</h3>
+        <h3>{tr("Phone")}</h3>
         <p>
-          The Hyderabad desk answers calls during working hours. Outside those
-          hours, email reaches us first thing the next morning.
+          {tr("The Hyderabad desk answers calls during working hours. Outside those hours, email reaches us first thing the next morning.")}
         </p>
         <a className="body" href="tel:+918983140094">
           +91 89831 40094
@@ -65,19 +65,18 @@ const channels: ContactChannel[] = [
   },
   {
     value: "office",
-    label: "Hyderabad",
-    meta: "AWFIS, Hi-tech City",
+    label: tr("Hyderabad"),
+    meta: tr("AWFIS, Hi-tech City"),
     icon: <MapPin {...ICON} />,
     detail: (
       <>
-        <h3>Hyderabad</h3>
+        <h3>{tr("Hyderabad")}</h3>
         <p>
-          Our engineering office sits in the AWFIS tower at Hi-tech City. Let us
-          know before you visit so someone is free to meet you.
+          {tr("Our engineering office sits in the AWFIS tower at Hi-tech City. Let us know before you visit so someone is free to meet you.")}
         </p>
         <div className="body">
           {OFFICE_ADDRESS.map((line) => (
-            <div key={line}>{line}</div>
+            <div key={line}>{tr(line)}</div>
           ))}
         </div>
         <a
@@ -86,7 +85,7 @@ const channels: ContactChannel[] = [
           target="_blank"
           rel="noreferrer"
         >
-          Get directions
+          {tr("Get directions")}
         </a>
       </>
     ),
@@ -95,12 +94,14 @@ const channels: ContactChannel[] = [
 
 /** The form: it posts to the site route and springs into a confirmation. */
 export function ContactFormSection() {
+  const tr = useText(contactCopy);
   return (
     <ContactSection
       variant="form"
-      title="Tell us what you are building"
-      description="Modernising operations, automating workflows or replacing a system that no longer scales. A sentence is enough to start."
-      topics={["New business", "Partnerships", "Support", "Careers"]}
+      translate={tr}
+      title={tr("Tell us what you are building")}
+      description={tr("Modernising operations, automating workflows or replacing a system that no longer scales. A sentence is enough to start.")}
+      topics={[tr("New business"), tr("Partnerships"), tr("Support"), tr("Careers")]}
       onSubmit={async (message: ContactMessage) => {
         try {
           const response = await fetch(withBasePath("/api/contact"), {
@@ -126,12 +127,14 @@ export function ContactFormSection() {
 
 /** The channels: email, phone, office and support hours. */
 export function ContactChannelsSection() {
+  const tr = useText(contactCopy);
   return (
     <ContactSection
       variant="channels"
-      title="Reach us directly"
-      description="Four ways in. They all land with the same small team."
-      channels={channels}
+      translate={tr}
+      title={tr("Reach us directly")}
+      description={tr("Four ways in. They all land with the same small team.")}
+      channels={channels(tr)}
       defaultChannel="email"
     />
   );

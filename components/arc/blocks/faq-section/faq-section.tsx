@@ -44,6 +44,8 @@ export interface FaqSectionProps {
   onQueryChange?: (query: string) => void;
   /** A way to reach a person when the answer isn't here. Pass null to hide it. */
   contact?: { label: string; description?: string; href?: string; onClick?: () => void } | null;
+  /** Translator for the search and category chrome. */
+  translate?: (text: string) => string;
   className?: string;
 }
 
@@ -168,6 +170,7 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
   query: queryProp,
   onQueryChange,
   contact = { label: "Still have a question?", description: "Our team replies within a day." },
+  translate = (text: string) => text,
   className,
 }, ref) {
   const id = useId();
@@ -214,12 +217,12 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
       <div className={styles.rail}>
         {heading}
         <LayoutGroup id={`${id}-rail`}>
-          <div className={styles.categories} role="group" aria-label="Question topics">
+          <div className={styles.categories} role="group" aria-label={translate("Question topics")}>
             {categories.map(entry => {
               const count = items.filter(item => (item.category ?? "General") === entry).length;
               return <button key={entry} type="button" className={styles.category} aria-pressed={entry === activeCategory} onClick={() => chooseCategory(entry)}>
                 {entry === activeCategory && <motion.span layoutId="category" className={styles.categoryHighlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
-                <span>{entry}</span><span className={styles.count}>{count}</span>
+                <span>{translate(entry)}</span><span className={styles.count}>{count}</span>
               </button>;
             })}
           </div>
@@ -242,16 +245,16 @@ export const FaqSection = forwardRef<HTMLElement, FaqSectionProps>(function FaqS
     {variant === "search" && <div className={styles.stack}>
       {heading}
       <div className={styles.searchRow}>
-        <SearchField label="Search questions" placeholder="Try install, license, or motion" value={query} onValueChange={setQuery} />
-        <p className={styles.resultCount} aria-live="polite">{needle ? `${results.length} ${results.length === 1 ? "answer" : "answers"}` : `${items.length} questions`}</p>
+        <SearchField label={translate("Search questions")} placeholder={translate("Try install, license, or motion")} value={query} onValueChange={setQuery} />
+        <p className={styles.resultCount} aria-live="polite">{needle ? `${results.length} ${results.length === 1 ? translate("answer") : translate("answers")}` : `${items.length} ${translate("questions")}`}</p>
       </div>
       {list(results, true)}
       <AnimatePresence initial={false}>
         {needle && results.length === 0 && <motion.div key="empty" className={styles.empty}
           initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: duration.instant } }}
           transition={{ duration: reduced ? 0 : duration.standard, ease: enter }}>
-          <p>No answers mention “{query.trim()}”.</p>
-          <button type="button" className={styles.clear} onClick={() => setQuery("")}>Clear search</button>
+          <p>{translate("No answers mention")} “{query.trim()}”.</p>
+          <button type="button" className={styles.clear} onClick={() => setQuery("")}>{translate("Clear search")}</button>
         </motion.div>}
       </AnimatePresence>
       {contact && <Contact contact={contact} />}

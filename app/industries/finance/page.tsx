@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { IndustryPage } from "@/components/industry/industry-page";
-import { getIndustry, industries } from "@/components/industry/industry-data";
+import FinanceBody from "./finance-body";
+import { getIndustry } from "@/components/industry/industry-data";
 
 const industry = getIndustry("finance")!;
 
@@ -11,10 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function FinancePage() {
-  return (
-    <IndustryPage
-      industry={industry}
-      related={industries.filter((item) => item.slug !== industry.slug)}
-    />
-  );
+  return <FinanceBody />;
 }

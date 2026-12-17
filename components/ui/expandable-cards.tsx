@@ -35,10 +35,12 @@ export interface ExpandableCardsProps {
   bounce?: number;
   /** Dim + blur the list behind the open card. */
   backdrop?: boolean;
+  /** Label for the collapsed card action. */
+  detailsLabel?: string;
   className?: string;
 }
 
-export function ExpandableCards({ items, radius = 20, bounce = 0.15, backdrop = true, className }: ExpandableCardsProps) {
+export function ExpandableCards({ items, radius = 20, bounce = 0.15, backdrop = true, detailsLabel = "View details", className }: ExpandableCardsProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const uid = useId();
   const reduce = useReducedMotion();
@@ -110,7 +112,7 @@ export function ExpandableCards({ items, radius = 20, bounce = 0.15, backdrop = 
                   </motion.p>
                 </div>
                 <span className="shrink-0 rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground max-[430px]:col-start-2 max-[430px]:row-start-2 max-[430px]:justify-self-start">
-                  View details
+                  {detailsLabel}
                 </span>
               </motion.button>
             </li>

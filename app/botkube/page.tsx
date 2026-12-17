@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import BotkubePage from "@/components/marketplace/botkube-page";
+import BotkubeBody from "./botkube-body";
 
 export const metadata: Metadata = {
   title: "Botkube Enterprise · Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Botkube Enterprise implemented and operated by Shuroq: governed ChatOps for Kubernetes, alert intelligence, least-privilege command execution and incident runbooks.",
 };
 
-export default function BotkubeRoute() {
-  return <BotkubePage />;
+export default function Page() {
+  return <BotkubeBody />;
 }

@@ -13,6 +13,12 @@ export function SlopeFigure({
   endLabel,
   unit,
   palette,
+  connector = "for",
+  itemLabel,
+  changeLabel,
+  rankLabel,
+  toLabel,
+  emptyLabel,
 }: {
   data: { key: string; label: string; start: number; end: number }[];
   label: string;
@@ -20,6 +26,12 @@ export function SlopeFigure({
   endLabel: string;
   unit: string;
   palette?: string[];
+  connector?: string;
+  itemLabel?: string;
+  changeLabel?: string;
+  rankLabel?: string;
+  toLabel?: string;
+  emptyLabel?: string;
 }) {
   return (
     <SlopeChart
@@ -29,10 +41,15 @@ export function SlopeFigure({
       endLabel={endLabel}
       formatValue={(value) => `${value} ${unit}`}
       formatChange={(change, item) =>
-        `${change > 0 ? "+" : ""}${change} ${unit} for ${item.label}`
+        `${change > 0 ? "+" : ""}${change} ${unit} ${connector} ${item.label}`
       }
       palette={palette}
       ranks
+      itemLabel={itemLabel}
+      changeLabel={changeLabel}
+      rankLabel={rankLabel}
+      toLabel={toLabel}
+      emptyLabel={emptyLabel}
     />
   );
 }

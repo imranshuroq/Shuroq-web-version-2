@@ -40,6 +40,11 @@ export interface SlopeChartProps {
   /** Rank movement beside each end value. */
   ranks?: boolean;
   emptyLabel?: string;
+  /** Accessible table headings. */
+  itemLabel?: string;
+  changeLabel?: string;
+  rankLabel?: string;
+  toLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
 }
@@ -93,7 +98,7 @@ function Rank({ move, reduced }: { move: number; reduced: boolean }) {
   </span>;
 }
 
-export function SlopeChart({ data, label, startLabel, endLabel, formatValue, formatChange, height, highlightKey = null, palette, activeKey, onActiveChange, ranks = true, emptyLabel = "No data", ref, className }: SlopeChartProps) {
+export function SlopeChart({ data, label, startLabel, endLabel, formatValue, formatChange, height, highlightKey = null, palette, activeKey, onActiveChange, ranks = true, emptyLabel = "No data", itemLabel = "Item", changeLabel = "Change", rankLabel = "Rank", toLabel = "to", ref, className }: SlopeChartProps) {
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -253,8 +258,8 @@ export function SlopeChart({ data, label, startLabel, endLabel, formatValue, for
     <p className={styles.srOnly}>{summary}</p>
     {!empty && <div className={styles.srOnly}><table>
       <caption>{label}</caption>
-      <thead><tr><th scope="col">Item</th><th scope="col">{startLabel}</th><th scope="col">{endLabel}</th><th scope="col">Change</th><th scope="col">Rank</th></tr></thead>
-      <tbody>{byEnd.map(row => <tr key={row.item.key}><th scope="row">{row.item.label}</th><td>{format(row.item.start)}</td><td>{format(row.item.end)}</td><td>{change(row.item)}</td><td>{row.rank0} to {row.rank1}</td></tr>)}</tbody>
+      <thead><tr><th scope="col">{itemLabel}</th><th scope="col">{startLabel}</th><th scope="col">{endLabel}</th><th scope="col">{changeLabel}</th><th scope="col">{rankLabel}</th></tr></thead>
+      <tbody>{byEnd.map(row => <tr key={row.item.key}><th scope="row">{row.item.label}</th><td>{format(row.item.start)}</td><td>{format(row.item.end)}</td><td>{change(row.item)}</td><td>{row.rank0} {toLabel} {row.rank1}</td></tr>)}</tbody>
     </table></div>}
   </figure>;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import PlatformServicePage from "@/components/services/platform-service-page";
-import { platformServiceDetails } from "@/components/services/platform-service-content";
+
+import DevsecOpsBody from "./devsec-ops-body";
 
 export const metadata: Metadata = {
   title: "DevSecOps — Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Secure SDLC, CI/CD security guardrails, runtime security and security operations that integrate security into the delivery lifecycle without slowing it down.",
 };
 
-export default function DevSecOpsPage() {
-  return <PlatformServicePage service={platformServiceDetails["devsec-ops"]} />;
+export default function Page() {
+  return <DevsecOpsBody />;
 }

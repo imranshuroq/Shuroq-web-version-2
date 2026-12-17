@@ -8,7 +8,14 @@ import SegmentedControl from "@/components/arc/segmented-control/segmented-contr
 import type { StartingPoint } from "./cloud-data";
 
 /** The design-master segmented control drives three short, honest starting points. */
-export function CloudStartTabs({ points }: { points: StartingPoint[] }) {
+export function CloudStartTabs({
+  points,
+  tr,
+}: {
+  points: StartingPoint[];
+  tr?: (text: string) => string;
+}) {
+  const translate = tr ?? ((value: string) => value);
   const [value, setValue] = useState(points[0]?.value ?? "");
   const reduced = useReducedMotion();
   const active = points.find((point) => point.value === value) ?? points[0];
@@ -17,8 +24,8 @@ export function CloudStartTabs({ points }: { points: StartingPoint[] }) {
     <div>
       <div className="arc-service-tokens">
         <SegmentedControl
-          label="Where to start"
-          options={points.map((point) => ({ value: point.value, label: point.label }))}
+          label={translate("Where to start")}
+          options={points.map((point) => ({ value: point.value, label: translate(point.label) }))}
           value={value}
           onValueChange={setValue}
         />
@@ -33,9 +40,9 @@ export function CloudStartTabs({ points }: { points: StartingPoint[] }) {
           transition={{ duration: reduced ? 0 : 0.2 }}
           style={{ marginTop: 32 }}
         >
-          <h3 className="subheading">{active.title}</h3>
+          <h3 className="subheading">{translate(active.title)}</h3>
           <p style={{ marginTop: 12, color: "var(--muted)", lineHeight: 1.5, maxWidth: 620 }}>
-            {active.text}
+            {translate(active.text)}
           </p>
           <ul style={{ margin: "24px 0 0", padding: 0, listStyle: "none" }}>
             {active.bullets.map((bullet) => (
@@ -51,7 +58,7 @@ export function CloudStartTabs({ points }: { points: StartingPoint[] }) {
                 }}
               >
                 <span aria-hidden="true" style={{ color: "var(--fg)" }}>—</span>
-                {bullet}
+                {translate(bullet)}
               </li>
             ))}
           </ul>

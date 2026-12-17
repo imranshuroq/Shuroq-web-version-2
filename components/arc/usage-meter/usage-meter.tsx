@@ -28,6 +28,8 @@ export interface UsageMeterProps {
   overLabel?: string;
   /** Share of the limit at which the meter warns that it is almost full. */
   warnAt?: number;
+  /** Translator for the meter's captions and status messages. */
+  translate?: (text: string) => string;
 }
 
 const { spring, duration, ease, blur } = motionTokens;
@@ -175,7 +177,8 @@ function Segment({ index, amounts, span, width, highlight }: { index: number; am
   return <motion.span className={styles.segment} data-index={index} data-highlight={highlight} style={{ x, scaleX, originX: 0 }} />;
 }
 
-export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, freeLabel = "Free", overLabel = "Over limit", warnAt = .9 }: UsageMeterProps) {
+export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, freeLabel = "Free", overLabel = "Over limit", warnAt = .9, translate = (text: string) => text }: UsageMeterProps) {
+  const tr = translate;
   const { reduced, hydrated } = useReducedMotionSafe();
   const root = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -285,13 +288,13 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
 
   const headline = ready ? (activeItem ? activeItem.value : total) : 0;
   const share = activeItem ? Math.round((activeItem.value / limit) * 100) : 0;
-  const caption = !activeItem ? `${unit} of ${limitText} used` : activeItem.id === "free" ? `${unit} ${status === "over" ? "over the limit" : "free"}` : `${unit} in ${activeItem.label} · ${share}% of plan`;
-  const badge = status === "over" ? `${format(over)} over` : status === "near" ? "Almost full" : `${format(free)} free`;
-  const summary = `${label}: ${format(total)} of ${limitText} used. ${segments.map(segment => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? `Over the limit by ${format(over)}.` : `${format(free)} free${status === "near" ? ", almost full" : ""}.`}`;
+  const caption = !activeItem ? `${unit} ${tr("of")} ${limitText} ${tr("used")}` : activeItem.id === "free" ? `${unit} ${status === "over" ? tr("over the limit") : tr("free")}` : `${unit} ${tr("in")} ${activeItem.label} · ${share}% ${tr("of plan")}`;
+  const badge = status === "over" ? `${format(over)} ${tr("over")}` : status === "near" ? tr("Almost full") : `${format(free)} ${tr("free")}`;
+  const summary = `${label}: ${format(total)} ${tr("of")} ${limitText} ${tr("used")}. ${segments.map(segment => `${segment.label} ${format(segment.value)}`).join(", ")}. ${status === "over" ? `${tr("Over the limit by")} ${format(over)}.` : `${format(free)} ${tr("free")}${status === "near" ? `, ${tr("almost full")}` : ""}.`}`;
   // Status changes are announced, and so is a growing overage; routine changes inside a status stay quiet.
   const notice = status === "over" ? `over:${over}` : status;
   const [announced, setAnnounced] = useState({ notice, message: "" });
-  if (announced.notice !== notice) setAnnounced({ notice, message: status === "over" ? `Over the plan limit by ${format(over)}.` : status === "near" ? `Almost full. ${format(free)} free.` : `Under the limit. ${format(free)} free.` });
+  if (announced.notice !== notice) setAnnounced({ notice, message: status === "over" ? `${tr("Over the plan limit by")} ${format(over)}.` : status === "near" ? `${tr("Almost full.")} ${format(free)} ${tr("free")}.` : `${tr("Under the limit.")} ${format(free)} ${tr("free")}.` });
 
   return <div ref={root} className={styles.meter} role="group" aria-labelledby={titleId} data-status={status}>
     <div className={styles.top}>
@@ -299,7 +302,7 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
       <StatusBadge status={status} text={badge} reduced={reduced} />
     </div>
     <p className={styles.total}>
-      <span className={styles.srOnly}>{format(total)} of {limitText} used</span>
+      <span className={styles.srOnly}>{format(total)} {tr("of")} {limitText} {tr("used")}</span>
       <span className={styles.amount} aria-hidden="true"><Ticker value={headline} decimals={decimals} reduced={reduced} /></span>
       <span className={styles.caption} aria-hidden="true"><Swap text={caption} reduced={reduced} /></span>
     </p>
@@ -315,7 +318,7 @@ export function UsageMeter({ label, segments, limit, unit = "", decimals = 1, fr
       </div>
       <motion.span className={styles.limit} style={{ x: limitX, opacity: markerOpacity }} aria-hidden="true" />
     </div>
-    <div ref={legend} className={styles.legend} role="group" aria-label={`${label} by category`} onKeyDown={onLegendKey}>
+    <div ref={legend} className={styles.legend} role="group" aria-label={`${label} ${tr("by category")}`} onKeyDown={onLegendKey}>
       {items.map((item, index) => {
         const warning = item.id === "free" && status === "over";
         return <button key={item.id} type="button" className={styles.item} data-highlight={active ? active === item.id ? "on" : "off" : undefined} aria-pressed={pinned === item.id} aria-label={`${item.label}, ${format(item.value)}`} tabIndex={index === roving ? 0 : -1}

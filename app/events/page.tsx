@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import EventsPage from "@/components/resources/events-page";
+import EventsBody from "./events-body";
 
 export const metadata: Metadata = {
   title: "Events · Shuroq",
@@ -8,6 +8,6 @@ export const metadata: Metadata = {
     "Community events on cloud-native engineering, DevOps, platform reliability and AI-enabled delivery — talks, workshops and the Shuroq Build Sprint.",
 };
 
-export default function EventsRoute() {
-  return <EventsPage />;
+export default function Page() {
+  return <EventsBody />;
 }

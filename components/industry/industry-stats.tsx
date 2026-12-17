@@ -12,6 +12,7 @@ interface IndustryStatsProps {
   title: string;
   description?: string;
   className?: string;
+  tr?: (text: string) => string;
 }
 
 /** Format a value once for the sizer, then again on every animation frame. */
@@ -100,7 +101,9 @@ export function IndustryStats({
   title,
   description,
   className,
+  tr,
 }: IndustryStatsProps) {
+  const translate = tr ?? ((value: string) => value);
   const list = useRef<HTMLDListElement>(null);
   const inView = useInView(list, { once: true, amount: 0.4 });
   const reduced = Boolean(useReducedMotion());
@@ -109,12 +112,12 @@ export function IndustryStats({
     <section
       className={[styles.band, className].filter(Boolean).join(" ")}
       data-in-view={inView || reduced ? "" : undefined}
-      aria-label={title}
+      aria-label={translate(title)}
     >
       <div className="container">
         <header className={styles.header}>
-          <h2 className="section-title">{title}</h2>
-          {description && <p className={styles.description}>{description}</p>}
+          <h2 className="section-title">{translate(title)}</h2>
+          {description && <p className={styles.description}>{translate(description)}</p>}
         </header>
         <dl ref={list} className={styles.stats} style={{ "--count": stats.length } as CSSProperties}>
           {stats.map((stat, index) => (
@@ -125,14 +128,14 @@ export function IndustryStats({
               tabIndex={stat.context ? 0 : undefined}
               data-context={stat.context && stat.detail ? "" : undefined}
             >
-              <dt className={styles.label}>{stat.label}</dt>
+              <dt className={styles.label}>{translate(stat.label)}</dt>
               <dd className={styles.figure}>
                 <CountUp stat={stat} run={inView} reduced={reduced} />
               </dd>
               {(stat.detail || stat.context) && (
                 <dd className={styles.caption}>
-                  {stat.detail && <span className={styles.detail}>{stat.detail}</span>}
-                  {stat.context && <span className={styles.context}>{stat.context}</span>}
+                  {stat.detail && <span className={styles.detail}>{translate(stat.detail)}</span>}
+                  {stat.context && <span className={styles.context}>{translate(stat.context)}</span>}
                 </dd>
               )}
             </div>

@@ -34,14 +34,17 @@ export interface BlogGridProps {
   getHref?: (post: BlogPost) => string;
   /** Called when a post opens, from a link or the in-place reader. */
   onPostOpen?: (post: BlogPost) => void;
+  /** Translator for the grid chrome. */
+  translate?: (text: string) => string;
+  /** Locale for card dates. */
+  locale?: string;
   className?: string;
 }
 
 const smooth = motionTokens.spring.smooth;
 const morph = motionTokens.spring.morph;
 const standard = [...motionTokens.ease.standard] as [number, number, number, number];
-const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
+const formatDate = (iso: string, locale: string) => new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
 function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
   const [inner, setInner] = useState(initial);
@@ -80,15 +83,15 @@ function AutoHeight({ changeKey, reduced, className, children }: { changeKey: st
   </motion.div>;
 }
 
-function Meta({ post }: { post: BlogPost }) {
-  return <p className={styles.meta}><span>{post.category}</span><span aria-hidden="true">·</span><time dateTime={post.date}>{formatDate(post.date)}</time></p>;
+function Meta({ post, locale }: { post: BlogPost; locale: string }) {
+  return <p className={styles.meta}><span>{post.category}</span><span aria-hidden="true">·</span><time dateTime={post.date}>{formatDate(post.date, locale)}</time></p>;
 }
 
-function Byline({ post }: { post: BlogPost }) {
+function Byline({ post, translate }: { post: BlogPost; translate: (text: string) => string }) {
   return <div className={styles.byline}>
     {post.author.avatar ? <img className={styles.avatar} src={post.author.avatar} alt="" width={24} height={24} loading="lazy" /> : <span className={styles.avatar} aria-hidden="true" />}
     <span className={styles.authorName}>{post.author.name}</span>
-    <span className={styles.readTime}>{post.readTime} min read</span>
+    <span className={styles.readTime}>{post.readTime} {translate("min read")}</span>
   </div>;
 }
 
@@ -107,6 +110,8 @@ export function BlogGrid({
   showFeatured = true,
   getHref,
   onPostOpen,
+  translate = (text: string) => text,
+  locale = "en-US",
   className,
 }: BlogGridProps) {
   const reduced = useReducedMotion();
@@ -171,10 +176,10 @@ export function BlogGrid({
         <img className={styles.image} src={post.image.src} alt={post.image.alt} loading={isFeatured ? "eager" : "lazy"} />
       </motion.div>}
       <div className={styles.cardBody}>
-        <Meta post={post} />
+        <Meta post={post} locale={locale} />
         <h3 className={isFeatured ? styles.featuredTitle : styles.cardTitle}>{post.title}</h3>
         <p className={styles.excerpt}>{post.excerpt}</p>
-        <Byline post={post} />
+        <Byline post={post} translate={translate} />
       </div>
     </>;
     const className = isFeatured ? styles.featured : styles.card;
@@ -193,11 +198,11 @@ export function BlogGrid({
       <div className={styles.inner}>
         <AnimatePresence mode="popLayout" initial={false}>
           {reading ? <motion.article key="reader" className={styles.reader} exit={{ opacity: 0, transition: { duration: motionTokens.duration.exit, ease: standard } }} aria-labelledby={`${uid}-reader-title`}>
-            <motion.button type="button" className={styles.back} onClick={close} autoFocus {...enterFade(true)}><ArrowLeft size={16} aria-hidden="true" />All posts</motion.button>
+            <motion.button type="button" className={styles.back} onClick={close} autoFocus {...enterFade(true)}><ArrowLeft size={16} aria-hidden="true" />{translate("All posts")}</motion.button>
             <motion.header className={styles.readerHead} {...enterFade(true)}>
-              <Meta post={reading} />
+              <Meta post={reading} locale={locale} />
               <h2 id={`${uid}-reader-title`} className={styles.readerTitle}>{reading.title}</h2>
-              <Byline post={reading} />
+              <Byline post={reading} translate={translate} />
             </motion.header>
             {reading.image && <motion.div layoutId={reduced ? undefined : `${uid}-image-${reading.id}`} className={styles.readerImage} {...(reduced ? enterFade(true) : { transition: morph })}>
               <img className={styles.image} src={reading.image.src} alt={reading.image.alt} />
@@ -212,10 +217,10 @@ export function BlogGrid({
               {description && <p className={styles.description}>{description}</p>}
             </motion.header>
 
-            <motion.div className={styles.filters} role="group" aria-label="Filter by category" {...enterFade(back)}>
+            <motion.div className={styles.filters} role="group" aria-label={translate("Filter by category")} {...enterFade(back)}>
               {tabs.map(tab => <button key={tab} type="button" className={styles.filter} aria-pressed={tab === category} onClick={() => setCategory(tab)}>
                 {tab === category && <motion.span layoutId={`${uid}-filter`} className={styles.filterHighlight} transition={reduced ? { duration: 0 } : morph} />}
-                <span>{tab}</span>
+                <span>{tab === "All" ? translate("All") : tab}</span>
               </button>)}
             </motion.div>
 
@@ -231,20 +236,20 @@ export function BlogGrid({
               >
                 {featured && safePage === 1 && renderCard(featured, true)}
                 {pagePosts.length > 0 && <div className={styles.grid}>{pagePosts.map(post => renderCard(post))}</div>}
-                {filtered.length === 0 && <p className={styles.empty}>No posts in {category} yet.</p>}
+                {filtered.length === 0 && <p className={styles.empty}>{translate("No posts in")} {category} {translate("yet.")}</p>}
               </motion.div>
             </AnimatePresence>
 
             <AnimatePresence initial={back}>
-            {pageCount > 1 && <motion.nav key="pagination" className={styles.pagination} aria-label="Pagination" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.exit, ease: standard } }} transition={{ duration: motionTokens.duration.standard, ease: standard }}>
-              <button type="button" className={styles.pageStep} onClick={() => setPage(safePage - 1)} disabled={safePage === 1} aria-label="Previous page"><ChevronLeft size={16} aria-hidden="true" /><span>Previous</span></button>
+            {pageCount > 1 && <motion.nav key="pagination" className={styles.pagination} aria-label={translate("Pagination")} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: motionTokens.duration.exit, ease: standard } }} transition={{ duration: motionTokens.duration.standard, ease: standard }}>
+              <button type="button" className={styles.pageStep} onClick={() => setPage(safePage - 1)} disabled={safePage === 1} aria-label={translate("Previous page")}><ChevronLeft size={16} aria-hidden="true" /><span>{translate("Previous")}</span></button>
               <div className={styles.pageNumbers}>
-                {Array.from({ length: pageCount }, (_, index) => index + 1).map(number => <button key={number} type="button" className={styles.pageNumber} aria-current={number === safePage ? "page" : undefined} aria-label={`Page ${number}`} onClick={() => setPage(number)}>
+                {Array.from({ length: pageCount }, (_, index) => index + 1).map(number => <button key={number} type="button" className={styles.pageNumber} aria-current={number === safePage ? "page" : undefined} aria-label={`${translate("Page")} ${number}`} onClick={() => setPage(number)}>
                   {number === safePage && <motion.span layoutId={`${uid}-page`} className={styles.pageHighlight} transition={reduced ? { duration: 0 } : morph} />}
                   <span>{number}</span>
                 </button>)}
               </div>
-              <button type="button" className={styles.pageStep} onClick={() => setPage(safePage + 1)} disabled={safePage === pageCount} aria-label="Next page"><span>Next</span><ChevronRight size={16} aria-hidden="true" /></button>
+              <button type="button" className={styles.pageStep} onClick={() => setPage(safePage + 1)} disabled={safePage === pageCount} aria-label={translate("Next page")}><span>{translate("Next")}</span><ChevronRight size={16} aria-hidden="true" /></button>
             </motion.nav>}
             </AnimatePresence>
             </AutoHeight>

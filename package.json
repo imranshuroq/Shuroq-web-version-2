@@ -17,7 +17,8 @@
     "check:assistant": "npm run check:assistant-markdown && npm run check:assistant-leak-guard && npm run check:assistant-stream && npm run check:assistant-chat-store && npm run check:assistant-context",
     "mcp:design": "node .opencode/design-master-mcp.mjs",
     "agentation": "npx agentation-mcp server",
-    "agentation:doctor": "npx agentation-mcp doctor"
+    "agentation:doctor": "npx agentation-mcp doctor",
+    "check:i18n": "node scripts/check-i18n-pages.mjs"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^5.3.0",

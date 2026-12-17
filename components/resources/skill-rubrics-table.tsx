@@ -19,46 +19,47 @@ type RubricRow = {
   signal: string;
 };
 
-export function SkillRubricsTable() {
+export function SkillRubricsTable({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   const rows = useMemo<TreeTableRow<RubricRow>[]>(
     () =>
       rubricRoles.map((role) => ({
         id: role.id,
         data: {
           kind: "role" as const,
-          title: role.title,
-          summary: role.summary,
-          level: `${role.competencies.length} areas`,
+          title: translate(role.title),
+          summary: translate(role.summary),
+          level: translate(`${role.competencies.length} areas`),
           weight: 100,
-          signal: "Expand for the competency areas",
+          signal: translate("Expand for the competency areas"),
         },
         children: role.competencies.map((competency) => ({
           id: competency.id,
           data: {
             kind: "competency" as const,
-            title: competency.name,
+            title: translate(competency.name),
             summary: "",
-            level: competency.level,
+            level: translate(competency.level),
             weight: competency.weight,
-            signal: competency.signal,
+            signal: translate(competency.signal),
           },
         })),
       })),
-    [],
+    [translate],
   );
 
   const columns = useMemo<TreeTableColumn<RubricRow>[]>(
     () => [
       {
         id: "area",
-        header: "Competency area",
-        shortHeader: "Area",
+        header: translate("Competency area"),
+        shortHeader: translate("Area"),
         width: "minmax(120px, 1.6fr)",
         cell: (data) => <span>{data.title}</span>,
       },
       {
         id: "level",
-        header: "Expected level",
+        header: translate("Expected level"),
         width: "minmax(110px, 0.7fr)",
         // The expected level and the evidence line fold away as the table
         // narrows; the row's detail line carries them instead.
@@ -67,8 +68,8 @@ export function SkillRubricsTable() {
       },
       {
         id: "weight",
-        header: "Share of role",
-        shortHeader: "Share",
+        header: translate("Share of role"),
+        shortHeader: translate("Share"),
         width: "minmax(68px, 0.5fr)",
         align: "end",
         sortValue: (data) => data.weight,
@@ -76,7 +77,7 @@ export function SkillRubricsTable() {
       },
       {
         id: "signal",
-        header: "What good looks like",
+        header: translate("What good looks like"),
         width: "minmax(180px, 1.4fr)",
         // The note now ends in an ellipsis inside its own column, so it can
         // stay as long as the column has room for it.
@@ -86,14 +87,14 @@ export function SkillRubricsTable() {
         cell: (data) => <span title={data.signal}>{data.signal}</span>,
       },
     ],
-    [],
+    [translate],
   );
 
   return (
     <TreeTable
       rows={rows}
       columns={columns}
-      label="Role based skill rubrics"
+      label={translate("Role based skill rubrics")}
       defaultExpanded={[]}
       selectable={false}
       // On a phone the level and the evidence fold into this line, so the row

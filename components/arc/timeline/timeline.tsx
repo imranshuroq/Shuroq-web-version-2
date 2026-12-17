@@ -44,6 +44,8 @@ export interface TimelineProps {
   /** Time zone for day groups and clock times. Fixed by default so server and client agree. */
   timeZone?: string;
   locale?: string;
+  /** Translator for relative times and day labels. */
+  translate?: (text: string) => string;
   /** Height of the scrolling area. Without it the feed grows with the page and reveals on page scroll. */
   maxHeight?: number | string;
   /** Scroll back to the top when a new update arrives while the feed is scrolled down. */
@@ -106,12 +108,12 @@ function dayKey(time: number, timeZone: string) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-function relative(time: number, now: number) {
+function relative(time: number, now: number, tr: (text: string) => string) {
   const minutes = Math.max(0, Math.floor((now - time) / 60_000));
-  if (minutes < 1) return { short: "Now", long: "just now" };
-  if (minutes < 60) return { short: `${minutes}m`, long: `${minutes} ${minutes === 1 ? "minute" : "minutes"} ago` };
+  if (minutes < 1) return { short: tr("Now"), long: tr("just now") };
+  if (minutes < 60) return { short: `${minutes}m`, long: `${minutes} ${tr(minutes === 1 ? "minute" : "minutes")} ${tr("ago")}` };
   const hours = Math.floor(minutes / 60);
-  return { short: `${hours}h`, long: `${hours} ${hours === 1 ? "hour" : "hours"} ago` };
+  return { short: `${hours}h`, long: `${hours} ${tr(hours === 1 ? "hour" : "hours")} ${tr("ago")}` };
 }
 
 /** A day's section. A new day opens from nothing and pushes the older days down; it clips only while it grows. */
@@ -171,7 +173,8 @@ function TimelineRow({ row, last, expanded, onToggle, timeLabel, timeFull }: { r
   </motion.li>;
 }
 
-export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US", maxHeight, scrollToNew = true, defaultExpanded = [], headingLevel = 3, className }: TimelineProps) {
+export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US", maxHeight, scrollToNew = true, defaultExpanded = [], headingLevel = 3, translate = (text: string) => text, className }: TimelineProps) {
+  const tr = translate;
   const reduced = useReducedMotionSafe();
   const id = useId();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -182,7 +185,7 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
   const [known, setKnown] = useState(() => ({ ids, set: new Set(events.map(event => event.id)), fresh: new Set<string>(), announcement: "" }));
   if (known.ids !== ids) {
     const added = events.filter(event => !known.set.has(event.id));
-    setKnown({ ids, set: new Set(events.map(event => event.id)), fresh: new Set([...known.fresh, ...added.map(event => event.id)]), announcement: added.length ? `New update: ${added.map(event => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}` : known.announcement });
+    setKnown({ ids, set: new Set(events.map(event => event.id)), fresh: new Set([...known.fresh, ...added.map(event => event.id)]), announcement: added.length ? `${tr("New update:")} ${added.map(event => [event.actor, event.title].filter(Boolean).join(" ")).join(". ")}` : known.announcement });
   }
   // The bottom edge feathers while more updates wait below, and clears once the end is in view.
   const trackRef = useRef<HTMLDivElement>(null);
@@ -215,8 +218,8 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
       const day = dayKey(event.time, timeZone);
       byDay.set(day, [...(byDay.get(day) ?? []), { ...event, day }]);
     });
-    return [...byDay].map(([day, rows]) => ({ day, rows, label: day === today ? "Today" : day === yesterday ? "Yesterday" : heading.format(new Date(rows[0]!.time)) }));
-  }, [events, now, timeZone, locale]);
+    return [...byDay].map(([day, rows]) => ({ day, rows, label: day === today ? tr("Today") : day === yesterday ? tr("Yesterday") : heading.format(new Date(rows[0]!.time)) }));
+  }, [events, now, timeZone, locale, tr]);
   const formats = useMemo(() => ({
     clock: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone }),
     full: new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }),
@@ -254,14 +257,14 @@ export function Timeline({ events, now, label, timeZone = "UTC", locale = "en-US
           {groups.map(group => <DaySection key={group.day} id={`${id}-${group.day}`} fresh={!initialDays.has(group.day)} reduced={reduced}>
             <div className={styles.day} role="heading" aria-level={headingLevel} id={`${id}-${group.day}`}>
               <span>{group.label}</span>
-              <span className={styles.count} aria-hidden="true"><RollingCount value={group.rows.length} reduced={reduced} /> {group.rows.length === 1 ? "update" : "updates"}</span>
-              <span className={styles.srOnly}>{`, ${group.rows.length} ${group.rows.length === 1 ? "update" : "updates"}`}</span>
+              <span className={styles.count} aria-hidden="true"><RollingCount value={group.rows.length} reduced={reduced} /> {tr(group.rows.length === 1 ? "update" : "updates")}</span>
+              <span className={styles.srOnly}>{`, ${group.rows.length} ${tr(group.rows.length === 1 ? "update" : "updates")}`}</span>
             </div>
             <ol className={styles.list}>
               <AnimatePresence>
                 {group.rows.map((row, index) => {
-                  const today = group.label === "Today" && now - row.time < 12 * HOUR;
-                  const time = today ? relative(row.time, now) : { short: formats.clock.format(new Date(row.time)), long: "" };
+                  const today = group.day === dayKey(now, timeZone) && now - row.time < 12 * HOUR;
+                  const time = today ? relative(row.time, now, tr) : { short: formats.clock.format(new Date(row.time)), long: "" };
                   return <TimelineRow key={row.id} row={row} last={index === group.rows.length - 1} expanded={expanded.has(row.id)} onToggle={() => toggle(row.id)}
                     timeLabel={time.short} timeFull={today ? `${time.long}, ${formats.full.format(new Date(row.time))}` : formats.full.format(new Date(row.time))} />;
                 })}

@@ -40,6 +40,8 @@ export interface TreemapProps {
   onFocusChange?: (id: string) => void;
   /** Height of the tiles in pixels. */
   height?: number;
+  /** Translator for the chart chrome. */
+  translate?: (text: string) => string;
   emptyLabel?: string;
   ref?: Ref<HTMLElement>;
   className?: string;
@@ -125,7 +127,8 @@ function useReducedMotionSafe() {
   return !!useReducedMotion() && hydrated;
 }
 
-export function Treemap({ data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, palette, focus, defaultFocus, onFocusChange, height = 420, emptyLabel = "No data yet", ref, className }: TreemapProps) {
+export function Treemap({ data, label, formatValue = value => grouped.format(value), colorLabel, formatColor = value => grouped.format(value), colorDomain, palette, focus, defaultFocus, onFocusChange, height = 420, emptyLabel, translate = (text: string) => text, ref, className }: TreemapProps) {
+  const tr = translate;
   const reduced = useReducedMotionSafe();
   const figure = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -289,12 +292,12 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
   const trail: Flat[] = [];
   for (let at: Flat | undefined = center; at; at = at.parent ? flat.get(at.parent) : undefined) trail.unshift(at);
   const empty = !root.value;
-  const describe = (node: Flat) => `${node.path.join(", ")}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} of ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ""}`;
+  const describe = (node: Flat) => `${node.path.join(", ")}, ${formatValue(node.value)}, ${percent.format(share(node, parentOf(node)))} ${tr("of")} ${parentOf(node).label}${colored && node.color !== null ? `, ${colorLabel} ${formatColor(node.color)}` : ""}`;
   const focusTop = topOf(activeNode);
 
   return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
     <div className={styles.bar}>
-      <nav className={styles.crumbs} aria-label={`${label} path`}>
+      <nav className={styles.crumbs} aria-label={`${label} ${tr("path")}`}>
         <ol className={styles.crumbList}>
           <AnimatePresence initial={false} mode="popLayout">
             {trail.map((node, index) => <motion.li key={node.id} className={styles.crumb} layout={reduced ? false : "position"} initial={{ opacity: 0, x: reduced ? 0 : -6, filter: reduced ? "none" : `blur(${blur.subtle}px)` }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, x: reduced ? 0 : -6, transition: { duration: duration.instant, ease: [...ease.exit] } }} transition={{ ...spring.smooth }}>
@@ -318,7 +321,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
         <span className={styles.tileLabel}>{node.label}</span>
         <span className={styles.tileValue}>{formatValue(node.value)}</span>
       </div>; })}
-      {empty && <p className={styles.message}>{emptyLabel}</p>}
+      {empty && <p className={styles.message}>{emptyLabel ?? tr("No data yet")}</p>}
       <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
         {activeNode && <>
           <p className={styles.tipTitle}>{activeNode.path.slice(0, -1).join(" / ") || root.label}</p>
@@ -337,7 +340,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
     <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeNode ? describe(activeNode) : `${center.label}, ${formatValue(center.value)}`}</p>
     {!empty && <div className={styles.srOnly}><table>
       <caption>{label}</caption>
-      <thead><tr><th scope="col">Path</th><th scope="col">Value</th><th scope="col">Share of parent</th>{colored && <th scope="col">{colorLabel}</th>}</tr></thead>
+      <thead><tr><th scope="col">{tr("Path")}</th><th scope="col">{tr("Value")}</th><th scope="col">{tr("Share of parent")}</th>{colored && <th scope="col">{colorLabel}</th>}</tr></thead>
       <tbody>{nodes.map(node => <tr key={node.id}><th scope="row">{node.path.join(" / ")}</th><td>{formatValue(node.value)}</td><td>{percent.format(share(node, parentOf(node)))}</td>{colored && <td>{node.color === null ? "" : formatColor(node.color)}</td>}</tr>)}</tbody>
     </table></div>}
   </figure>;

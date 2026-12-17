@@ -14,29 +14,29 @@ import { Timeline, type TimelineEvent } from "@/components/arc/timeline/timeline
 
 import styles from "./botkube-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
-    title: "Marketplace",
+    title: tr("Marketplace"),
     links: [
-      { label: "Shuroqx", href: "/botkube" },
-      { label: "Nizam", href: "/kubernetes-services" },
-      { label: "Rise", href: "/rise" },
+      { label: tr("Shuroqx"), href: "/botkube" },
+      { label: tr("Nizam"), href: "/kubernetes-services" },
+      { label: tr("Rise"), href: "/rise" },
     ],
   },
   {
-    title: "Company",
+    title: tr("Company"),
     links: [
-      { label: "About Us", href: "/about" },
-      { label: "The Shuroq Way", href: "/shuroq-way" },
-      { label: "Careers", href: "/careers" },
-      { label: "Contact Us", href: "/contact" },
+      { label: tr("About Us"), href: "/about" },
+      { label: tr("The Shuroq Way"), href: "/shuroq-way" },
+      { label: tr("Careers"), href: "/careers" },
+      { label: tr("Contact Us"), href: "/contact" },
     ],
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
-  { label: "Privacy", href: "/privacy/" },
-  { label: "Terms", href: "/terms/" },
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
+  { label: tr("Privacy"), href: "/privacy/" },
+  { label: tr("Terms"), href: "/terms/" },
 ];
 
 const capabilities = [
@@ -155,7 +155,8 @@ const record: TimelineEvent[] = [
   },
 ];
 
-export default function BotkubePage() {
+export default function BotkubePage({ tr, locale = "en-US" }: { tr?: (text: string) => string; locale?: string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main className={`${styles.page} arc-industry-tokens arc-service-tokens`}>
       <SiteNav />
@@ -164,37 +165,35 @@ export default function BotkubePage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Marketplace · ChatOps</p>
-              <h1 id="botkube-title">Botkube Enterprise</h1>
+              <p className={styles.eyebrow}>{translate("Marketplace · ChatOps")}</p>
+              <h1 id="botkube-title">{translate("Botkube Enterprise")}</h1>
               <p className={styles.heroLead}>
-                Shuroq helps teams adopt and operate Botkube Enterprise to reduce
-                MTTR, remove noisy alerts, and run consistent incident workflows
-                across Slack, Teams, and cloud-native toolchains.
+                {translate("Shuroq helps teams adopt and operate Botkube Enterprise to reduce MTTR, remove noisy alerts, and run consistent incident workflows across Slack, Teams, and cloud-native toolchains.")}
               </p>
               <div className={styles.heroActions}>
                 <Link href="/contact" className="btn btn-pill btn-black">
-                  Talk to our team
+                  {translate("Talk to our team")}
                 </Link>
                 <Link href="#chatops" className={styles.anchorLink}>
-                  See an incident thread <ArrowRight size={16} aria-hidden="true" />
+                  {translate("See an incident thread")} <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
             </div>
 
-            <aside className={styles.heroPanel} aria-label="Botkube Enterprise at a glance">
-              <h2>At a glance</h2>
+            <aside className={styles.heroPanel} aria-label={translate("Botkube Enterprise at a glance")}>
+              <h2>{translate("At a glance")}</h2>
               <dl>
                 <div>
-                  <dt>Where it runs</dt>
-                  <dd>Slack, Microsoft Teams, and the Kubernetes API</dd>
+                  <dt>{translate("Where it runs")}</dt>
+                  <dd>{translate("Slack, Microsoft Teams, and the Kubernetes API")}</dd>
                 </div>
                 <div>
-                  <dt>What it changes</dt>
-                  <dd>Alert routing, command approval, and audit history</dd>
+                  <dt>{translate("What it changes")}</dt>
+                  <dd>{translate("Alert routing, command approval, and audit history")}</dd>
                 </div>
                 <div>
-                  <dt>Who operates it</dt>
-                  <dd>Shuroq, from readiness review to handover</dd>
+                  <dt>{translate("Who operates it")}</dt>
+                  <dd>{translate("Shuroq, from readiness review to handover")}</dd>
                 </div>
               </dl>
             </aside>
@@ -206,16 +205,13 @@ export default function BotkubePage() {
         <div className="container">
           <div className={styles.chatopsHead}>
             <header className={styles.lead}>
-              <h2 id="botkube-chatops">The incident, where the team already is</h2>
+              <h2 id="botkube-chatops">{translate("The incident, where the team already is")}</h2>
               <p>
-                Alerts do not need another tab. They arrive in the channel, with
-                the right context, and the reply that fixes it is a governed
-                command instead of a terminal.
+                {translate("Alerts do not need another tab. They arrive in the channel, with the right context, and the reply that fixes it is a governed command instead of a terminal.")}
               </p>
             </header>
             <p className={styles.chatopsNote}>
-              A real shape of incident: one alert, one rollback, one policy
-              change — and an audit trail for every command in between.
+              {translate("A real shape of incident: one alert, one rollback, one policy change — and an audit trail for every command in between.")}
             </p>
           </div>
         </div>
@@ -224,10 +220,9 @@ export default function BotkubePage() {
       <section className={styles.capabilities} aria-labelledby="botkube-capabilities">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="botkube-capabilities">What you can do with Botkube Enterprise</h2>
+            <h2 id="botkube-capabilities">{translate("What you can do with Botkube Enterprise")}</h2>
             <p>
-              Four capabilities, each one removing a step between an alert and a
-              safe fix.
+              {translate("Four capabilities, each one removing a step between an alert and a safe fix.")}
             </p>
           </header>
           <div className={styles.capabilityGrid}>
@@ -241,8 +236,8 @@ export default function BotkubePage() {
                   <span aria-hidden="true" style={{ display: "inline-flex", marginTop: 14 }}>
                     <Icon size={22} strokeWidth={1.6} />
                   </span>
-                  <h3>{capability.title}</h3>
-                  <p>{capability.text}</p>
+                  <h3>{translate(capability.title)}</h3>
+                  <p>{translate(capability.text)}</p>
                 </article>
               );
             })}
@@ -253,16 +248,16 @@ export default function BotkubePage() {
       <section className={styles.useCases} aria-labelledby="botkube-usecases">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="botkube-usecases">Common enterprise use cases</h2>
-            <p>Where teams get the most out of a governed ChatOps channel.</p>
+            <h2 id="botkube-usecases">{translate("Common enterprise use cases")}</h2>
+            <p>{translate("Where teams get the most out of a governed ChatOps channel.")}</p>
           </header>
           <div className={styles.useCaseGrid}>
             {useCases.map((useCase) => (
               <article className={styles.useCase} key={useCase.title}>
-                <h3>{useCase.title}</h3>
+                <h3>{translate(useCase.title)}</h3>
                 <ul>
                   {useCase.points.map((point) => (
-                    <li key={point}>{point}</li>
+                    <li key={point}>{translate(point)}</li>
                   ))}
                 </ul>
               </article>
@@ -274,18 +269,17 @@ export default function BotkubePage() {
       <section className={styles.delivery} aria-labelledby="botkube-delivery">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="botkube-delivery">How Shuroq delivers Botkube Enterprise</h2>
+            <h2 id="botkube-delivery">{translate("How Shuroq delivers Botkube Enterprise")}</h2>
             <p>
-              Four stages, from a map of your current alerting to a team that
-              runs the channel themselves.
+              {translate("Four stages, from a map of your current alerting to a team that runs the channel themselves.")}
             </p>
           </header>
           <ol className={styles.deliveryRail}>
             {delivery.map((step) => (
               <li className={styles.deliveryStep} key={step.step}>
-                <span>{step.step}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
+                <span>{translate(step.step)}</span>
+                <h3>{translate(step.title)}</h3>
+                <p>{translate(step.text)}</p>
               </li>
             ))}
           </ol>
@@ -295,29 +289,34 @@ export default function BotkubePage() {
       <section className={styles.record} aria-labelledby="botkube-record">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="botkube-record">The same incident, as the platform recorded it</h2>
+            <h2 id="botkube-record">{translate("The same incident, as the platform recorded it")}</h2>
             <p>
-              Every route, command and approval leaves a record. That record is
-              what a governance review asks for and what an on-call handover
-              relies on.
+              {translate("Every route, command and approval leaves a record. That record is what a governance review asks for and what an on-call handover relies on.")}
             </p>
           </header>
           <div className={styles.recordInner}>
             <header>
               <h3 style={{ margin: 0, fontSize: 24, fontWeight: 500, letterSpacing: "-0.03em" }}>
-                Payments API · 24 Nov 2026
+                {translate("Payments API · 24 Nov 2026")}
               </h3>
               <p style={{ margin: "10px 0 0", color: "var(--muted)", fontSize: 15, lineHeight: 1.55 }}>
-                prod-eu · payments-api · ticket OPS-4471
+                {translate("prod-eu · payments-api · ticket OPS-4471")}
               </p>
             </header>
             <div className={styles.recordFrame}>
               <Timeline
-                events={record}
+                events={record.map((event) => ({
+                  ...event,
+                  actor: event.actor ? translate(event.actor) : event.actor,
+                  title: translate(event.title),
+                  meta: event.meta ? translate(event.meta) : event.meta,
+                }))}
                 now={recordNow}
-                label="Platform record for the payments API incident"
+                label={translate("Platform record for the payments API incident")}
                 timeZone="UTC"
                 headingLevel={4}
+                locale={locale}
+                translate={translate}
               />
             </div>
           </div>
@@ -328,18 +327,17 @@ export default function BotkubePage() {
         <div className="container">
           <div className={styles.ctaInner}>
             <div>
-              <h2 id="botkube-cta">Need production-grade ChatOps for Kubernetes?</h2>
+              <h2 id="botkube-cta">{translate("Need production-grade ChatOps for Kubernetes?")}</h2>
               <p>
-                Shuroq can implement Botkube Enterprise with the governance and
-                reliability standards your teams require.
+                {translate("Shuroq can implement Botkube Enterprise with the governance and reliability standards your teams require.")}
               </p>
             </div>
             <div className={styles.ctaActions}>
               <Link href="/contact" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="/kubernetes-services" className="btn btn-pill btn-glass-light">
-                See managed Kubernetes
+                {translate("See managed Kubernetes")}
               </Link>
             </div>
           </div>
@@ -349,16 +347,16 @@ export default function BotkubePage() {
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

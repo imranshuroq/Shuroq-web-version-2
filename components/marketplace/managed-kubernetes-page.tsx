@@ -18,36 +18,36 @@ import { UsageMeter } from "@/components/arc/usage-meter/usage-meter";
 
 import styles from "./managed-kubernetes-page.module.css";
 
-const footerColumns: SiteFooterColumn[] = [
+const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
-    title: "Marketplace",
+    title: tr("Marketplace"),
     links: [
-      { label: "Shuroqx", href: "/botkube" },
-      { label: "Nizam", href: "/kubernetes-services" },
-      { label: "Rise", href: "/rise" },
+      { label: tr("Shuroqx"), href: "/botkube" },
+      { label: tr("Nizam"), href: "/kubernetes-services" },
+      { label: tr("Rise"), href: "/rise" },
     ],
   },
   {
-    title: "Services",
+    title: tr("Services"),
     links: [
-      { label: "All services", href: "/services" },
-      { label: "Platform Engineering", href: "/platformengineering" },
-      { label: "SRE Consultancy", href: "/sre-consultancy" },
+      { label: tr("All services"), href: "/services" },
+      { label: tr("Platform Engineering"), href: "/platformengineering" },
+      { label: tr("SRE Consultancy"), href: "/sre-consultancy" },
     ],
   },
   {
-    title: "Company",
+    title: tr("Company"),
     links: [
-      { label: "About Us", href: "/about" },
-      { label: "Careers", href: "/careers" },
-      { label: "Contact Us", href: "/contact" },
+      { label: tr("About Us"), href: "/about" },
+      { label: tr("Careers"), href: "/careers" },
+      { label: tr("Contact Us"), href: "/contact" },
     ],
   },
 ];
 
-const footerLegal: SiteFooterLink[] = [
-  { label: "Privacy", href: "/privacy/" },
-  { label: "Terms", href: "/terms/" },
+const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
+  { label: tr("Privacy"), href: "/privacy/" },
+  { label: tr("Terms"), href: "/terms/" },
 ];
 
 const disciplines = [
@@ -141,7 +141,8 @@ const features: ComparisonFeature[] = [
   },
 ];
 
-export default function ManagedKubernetesPage() {
+export default function ManagedKubernetesPage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main className={`${styles.page} arc-industry-tokens arc-service-tokens`}>
       <SiteNav />
@@ -150,32 +151,30 @@ export default function ManagedKubernetesPage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Managed Kubernetes</p>
-              <h1 id="managed-kubernetes-title">Managed Services for Kubernetes</h1>
+              <p className={styles.eyebrow}>{translate("Managed Kubernetes")}</p>
+              <h1 id="managed-kubernetes-title">{translate("Managed Services for Kubernetes")}</h1>
               <p className={styles.heroLead}>
-                We run your Kubernetes platform with SRE discipline, security
-                guardrails, and cost-aware operations so your teams can focus on
-                product delivery.
+                {translate("We run your Kubernetes platform with SRE discipline, security guardrails, and cost-aware operations so your teams can focus on product delivery.")}
               </p>
               <div className={styles.heroActions}>
                 <Link href="/contact" className="btn btn-pill btn-black">
-                  Scope an engagement
+                  {translate("Scope an engagement")}
                 </Link>
                 <Link href="#models" className="btn btn-pill btn-glass-dark">
-                  Compare engagement models
+                  {translate("Compare engagement models")}
                 </Link>
               </div>
             </div>
 
-            <aside className={styles.index} aria-label="The disciplines we manage">
-              <h2>Under management</h2>
+            <aside className={styles.index} aria-label={translate("The disciplines we manage")}>
+              <h2>{translate("Under management")}</h2>
               <ul className={styles.indexList}>
                 {disciplines.map((discipline, index) => (
                   <li key={discipline.term}>
                     <span>{String(index + 1).padStart(2, "0")}</span>
                     <div>
-                      <strong>{discipline.term}</strong>
-                      <em>{discipline.summary}</em>
+                      <strong>{translate(discipline.term)}</strong>
+                      <em>{translate(discipline.summary)}</em>
                     </div>
                   </li>
                 ))}
@@ -188,10 +187,9 @@ export default function ManagedKubernetesPage() {
       <section className={styles.managed} aria-labelledby="managed-title">
         <div className="container">
           <header className={styles.lead}>
-            <h2 id="managed-title">What we manage</h2>
+            <h2 id="managed-title">{translate("What we manage")}</h2>
             <p>
-              Four disciplines, one accountable team. Each row below is work we
-              take on, not a dashboard you have to check yourself.
+              {translate("Four disciplines, one accountable team. Each row below is work we take on, not a dashboard you have to check yourself.")}
             </p>
           </header>
           <dl className={styles.specs}>
@@ -199,13 +197,13 @@ export default function ManagedKubernetesPage() {
               <div className={styles.specRow} key={discipline.term}>
                 <dt className={styles.specTerm}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{discipline.term}</h3>
+                  <h3>{translate(discipline.term)}</h3>
                 </dt>
                 <dd className={styles.specBody}>
-                  <p>{discipline.summary}</p>
+                  <p>{translate(discipline.summary)}</p>
                   <ul className={styles.specTags}>
                     {discipline.tags.map((tag) => (
-                      <li key={tag}>{tag}</li>
+                      <li key={tag}>{translate(tag)}</li>
                     ))}
                   </ul>
                 </dd>
@@ -219,25 +217,36 @@ export default function ManagedKubernetesPage() {
         <div className="container">
           <div className={styles.modelsHead}>
             <header className={styles.lead}>
-              <h2 id="managed-models">Engagement models</h2>
-              <p>Three ways to hand the platform over, from run it to run it with us.</p>
+              <h2 id="managed-models">{translate("Engagement models")}</h2>
+              <p>{translate("Three ways to hand the platform over, from run it to run it with us.")}</p>
             </header>
             <p className={styles.modelsNote}>
-              Turn on &ldquo;show differences only&rdquo; to see the rows that
-              actually separate the three models.
+              {translate("Turn on “show differences only” to see the rows that actually separate the three models.")}
             </p>
           </div>
           <PlanComparison
-            title="Choose how much you want to carry"
-            description="The same SRE standard underneath. What changes is how much of the day we take."
-            plans={plans}
-            features={features}
+            title={translate("Choose how much you want to carry")}
+            description={translate("The same SRE standard underneath. What changes is how much of the day we take.")}
+            plans={plans.map((plan) => ({
+              ...plan,
+              name: translate(plan.name),
+              tagline: translate(plan.tagline),
+              priceNote: plan.priceNote ? translate(plan.priceNote) : plan.priceNote,
+              action: plan.action ? translate(plan.action) : plan.action,
+            }))}
+            features={features.map((feature) => ({
+              ...feature,
+              label: translate(feature.label),
+              values: Object.fromEntries(
+                Object.entries(feature.values).map(([key, value]) => [key, translate(value)]),
+              ),
+            }))}
             showBilling={false}
-            matrixLabel="Operate, Operate + Optimize and Dedicated SRE Pod comparison"
-            columnLabel="What changes"
-            differencesLabel="Show differences only"
-            featureCountLabel="lines of coverage"
-            footnote="Every model is scoped after a readiness review, so coverage is agreed against your clusters rather than a seat count."
+            matrixLabel={translate("Operate, Operate + Optimize and Dedicated SRE Pod comparison")}
+            columnLabel={translate("What changes")}
+            differencesLabel={translate("Show differences only")}
+            featureCountLabel={translate("lines of coverage")}
+            footnote={translate("Every model is scoped after a readiness review, so coverage is agreed against your clusters rather than a seat count.")}
           />
         </div>
       </section>
@@ -246,32 +255,29 @@ export default function ManagedKubernetesPage() {
         <div className="container">
           <div className={styles.effortInner}>
             <header className={styles.lead}>
-              <h2 id="managed-effort">Where the monthly effort goes</h2>
+              <h2 id="managed-effort">{translate("Where the monthly effort goes")}</h2>
               <p>
-                A managed service is a capacity decision. This is roughly how a
-                standard month splits across the four disciplines — and how much
-                is left for change.
+                {translate("A managed service is a capacity decision. This is roughly how a standard month splits across the four disciplines — and how much is left for change.")}
               </p>
               <p className={styles.effortNote}>
-                The split moves with your estate. A cluster estate in its first
-                year of automation looks different from one that has been
-                running for five.
+                {translate("The split moves with your estate. A cluster estate in its first year of automation looks different from one that has been running for five.")}
               </p>
             </header>
             <div className={styles.effortPanel}>
               <UsageMeter
-                label="Monthly management capacity"
+                label={translate("Monthly management capacity")}
                 unit="%"
                 limit={100}
                 decimals={0}
                 warnAt={0.95}
-                freeLabel="Change buffer"
-                overLabel="Over capacity"
+                freeLabel={translate("Change buffer")}
+                overLabel={translate("Over capacity")}
+                translate={translate}
                 segments={[
-                  { id: "cluster", label: "Cluster operations", value: 34 },
-                  { id: "reliability", label: "Reliability engineering", value: 22 },
-                  { id: "security", label: "Security and compliance", value: 15 },
-                  { id: "cost", label: "Performance and cost", value: 14 },
+                  { id: "cluster", label: translate("Cluster operations"), value: 34 },
+                  { id: "reliability", label: translate("Reliability engineering"), value: 22 },
+                  { id: "security", label: translate("Security and compliance"), value: 15 },
+                  { id: "cost", label: translate("Performance and cost"), value: 14 },
                 ]}
               />
             </div>
@@ -282,17 +288,16 @@ export default function ManagedKubernetesPage() {
       <section className={styles.cta} aria-labelledby="managed-cta">
         <div className="container">
           <div className={styles.ctaInner}>
-            <h2 id="managed-cta">Need production-grade Kubernetes operations?</h2>
+            <h2 id="managed-cta">{translate("Need production-grade Kubernetes operations?")}</h2>
             <p>
-              Get a managed service plan aligned to your scale, security needs,
-              and release velocity.
+              {translate("Get a managed service plan aligned to your scale, security needs, and release velocity.")}
             </p>
             <div className={styles.ctaActions}>
               <Link href="/contact" className="btn btn-pill btn-black">
-                Talk to our team
+                {translate("Talk to our team")}
               </Link>
               <Link href="/botkube" className="btn btn-pill btn-glass-light">
-                Add governed ChatOps
+                {translate("Add governed ChatOps")}
               </Link>
             </div>
           </div>
@@ -302,16 +307,16 @@ export default function ManagedKubernetesPage() {
       <SiteFooter
         className="site-footer-inverted service-page-footer"
         brand={{ name: "Shuroq", href: "/", mark: null }}
-        tagline="Technology Services & Digital Engineering Company. Focused on dependable digital systems."
-        columns={footerColumns}
-        legal={footerLegal}
+        tagline={translate("Technology Services & Digital Engineering Company. Focused on dependable digital systems.")}
+        columns={footerColumns(translate)}
+        legal={footerLegal(translate)}
         socials={[]}
         newsletter={null}
         status={null}
         year={2026}
       />
 
-      <section className={styles.animatedFooter} aria-label="Shuroq closing hands animation">
+      <section className={styles.animatedFooter} aria-label={translate("Shuroq closing hands animation")}>
         <AnimatedFooter
           headingLines={["Shuroq"]}
           leftImage={withBasePath("/animated-footer/hand-left.jpg")}

@@ -59,6 +59,8 @@ export interface ContactSectionProps {
   defaultChannel?: string;
   onChannelChange?: (value: string) => void;
   offices?: ContactOffice[];
+  /** Translator for the form and channel chrome. */
+  translate?: (text: string) => string;
   className?: string;
 }
 
@@ -119,7 +121,7 @@ function MorphPanel({ faceKey, direction = 1, axis = "y", reduced, className, ch
 }
 
 /** Topic chips as a radio group: a highlight glides to the choice and arrow keys move it. */
-function TopicPicker({ topics, value, onChange, reduced }: { topics: string[]; value: string; onChange: (topic: string) => void; reduced: boolean }) {
+function TopicPicker({ topics, value, onChange, reduced, translate }: { topics: string[]; value: string; onChange: (topic: string) => void; reduced: boolean; translate: (text: string) => string }) {
   const id = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   function onKeyDown(event: KeyboardEvent) {
@@ -131,7 +133,7 @@ function TopicPicker({ topics, value, onChange, reduced }: { topics: string[]; v
     refs.current[next]?.focus();
   }
   return <div className={styles.topicField}>
-    <span id={`${id}-label`} className={styles.fieldLabel}>Topic</span>
+    <span id={`${id}-label`} className={styles.fieldLabel}>{translate("Topic")}</span>
     <LayoutGroup id={id}>
       <div className={styles.topics} role="radiogroup" aria-labelledby={`${id}-label`} onKeyDown={onKeyDown}>
         {topics.map((topic, index) => <button key={topic} ref={node => { refs.current[index] = node; }} type="button" role="radio" aria-checked={topic === value} tabIndex={topic === value ? 0 : -1} className={styles.topic} onClick={() => onChange(topic)}>
@@ -144,16 +146,16 @@ function TopicPicker({ topics, value, onChange, reduced }: { topics: string[]; v
 }
 
 type Errors = Partial<Record<"name" | "email" | "message", string>>;
-function validate(values: { name: string; email: string; message: string }): Errors {
+function validate(values: { name: string; email: string; message: string }, translate: (text: string) => string): Errors {
   const errors: Errors = {};
-  if (!values.name.trim()) errors.name = "We need a name to reply to.";
-  if (!values.email.trim()) errors.email = "Add an email we can reply to.";
-  else if (!EMAIL.test(values.email.trim())) errors.email = "That email doesn't look right.";
-  if (values.message.trim().length < 20) errors.message = values.message.trim() ? "A bit more detail, please — at least 20 characters." : "Tell us a little about the work.";
+  if (!values.name.trim()) errors.name = translate("We need a name to reply to.");
+  if (!values.email.trim()) errors.email = translate("Add an email we can reply to.");
+  else if (!EMAIL.test(values.email.trim())) errors.email = translate("That email doesn't look right.");
+  if (values.message.trim().length < 20) errors.message = values.message.trim() ? translate("A bit more detail, please — at least 20 characters.") : translate("Tell us a little about the work.");
   return errors;
 }
 
-function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit?: ContactSectionProps["onSubmit"]; reduced: boolean }) {
+function ContactForm({ topics, onSubmit, reduced, translate }: { topics: string[]; onSubmit?: ContactSectionProps["onSubmit"]; reduced: boolean; translate: (text: string) => string }) {
   const [values, setValues] = useState({ name: "", email: "", message: "" });
   const [topic, setTopic] = useState(topics[0] ?? "");
   const [errors, setErrors] = useState<Errors>({});
@@ -173,7 +175,7 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
   const update = (field: keyof typeof values) => (event: { target: { value: string } }) => {
     const next = { ...values, [field]: event.target.value };
     setValues(next);
-    if (submitted) setErrors(validate(next));
+    if (submitted) setErrors(validate(next, translate));
   };
 
   async function submit(event: FormEvent) {
@@ -181,7 +183,7 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
     if (phase !== "editing") return;
     setSubmitted(true);
     setFailure(null);
-    const found = validate(values);
+    const found = validate(values, translate);
     setErrors(found);
     if (found.name) { nameRef.current?.focus(); return; }
     if (found.email) { emailRef.current?.focus(); return; }
@@ -194,7 +196,7 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
       setPhase("sent");
     } catch {
       setPhase("editing");
-      setFailure("We couldn't send your message. Check your connection and try again.");
+      setFailure(translate("We couldn't send your message. Check your connection and try again."));
     }
   }
 
@@ -216,23 +218,23 @@ function ContactForm({ topics, onSubmit, reduced }: { topics: string[]; onSubmit
               <motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : motionTokens.duration.considered, ease: enter, delay: .16 }} />
             </svg>
           </span>
-          <h3 ref={successRef} tabIndex={-1} className={styles.successTitle}>Thanks, {sentTo.name}</h3>
-          <p className={styles.successText}>Thanks. We&rsquo;ll reply to {sentTo.email} within one business day.</p>
-          <Button variant="secondary" onClick={reset}>Send another message</Button>
+          <h3 ref={successRef} tabIndex={-1} className={styles.successTitle}>{translate("Thanks,")} {sentTo.name}</h3>
+          <p className={styles.successText}>{translate("Thanks. We’ll reply to")} {sentTo.email} {translate("within one business day.")}</p>
+          <Button variant="secondary" onClick={reset}>{translate("Send another message")}</Button>
         </div>
-      : <form className={styles.formBody} onSubmit={submit} noValidate aria-label="Contact form">
+      : <form className={styles.formBody} onSubmit={submit} noValidate aria-label={translate("Contact form")}>
           <div className={styles.row}>
-            <Input ref={nameRef} label="Name" name="name" autoComplete="name" placeholder="Your name" value={values.name} onChange={update("name")} error={errors.name} readOnly={phase === "sending"} />
-            <Input ref={emailRef} label="Work email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="you@company.com" value={values.email} onChange={update("email")} error={errors.email} readOnly={phase === "sending"} />
+            <Input ref={nameRef} label={translate("Name")} name="name" autoComplete="name" placeholder={translate("Your name")} value={values.name} onChange={update("name")} error={errors.name} readOnly={phase === "sending"} />
+            <Input ref={emailRef} label={translate("Work email")} name="email" type="email" inputMode="email" autoComplete="email" placeholder={translate("you@company.com")} value={values.email} onChange={update("email")} error={errors.email} readOnly={phase === "sending"} />
           </div>
-          <TopicPicker topics={topics} value={topic} onChange={setTopic} reduced={reduced} />
-          <Textarea ref={messageRef} label="Message" name="message" rows={4} maxLength={MAX_MESSAGE} placeholder="What do you need to change?" value={values.message} onChange={update("message")} error={errors.message} description={`${left} characters left`} readOnly={phase === "sending"} />
+          <TopicPicker topics={topics} value={topic} onChange={setTopic} reduced={reduced} translate={translate} />
+          <Textarea ref={messageRef} label={translate("Message")} name="message" rows={4} maxLength={MAX_MESSAGE} placeholder={translate("What do you need to change?")} value={values.message} onChange={update("message")} error={errors.message} description={`${left} ${translate("characters left")}`} readOnly={phase === "sending"} />
           <AnimatePresence initial={false}>
             {failure && <motion.p key="failure" role="alert" className={styles.failure} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={reduced ? { duration: 0 } : { height: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: standard } }}>{failure}</motion.p>}
           </AnimatePresence>
           <div className={styles.submitRow}>
-            <p className={styles.fine}>We reply within one business day.</p>
-            <Button type="submit" variant="primary" loading={phase === "sending"}>Send message</Button>
+            <p className={styles.fine}>{translate("We reply within one business day.")}</p>
+            <Button type="submit" variant="primary" loading={phase === "sending"}>{translate("Send message")}</Button>
           </div>
         </form>}
   </MorphPanel>;
@@ -350,7 +352,7 @@ function Offices({ offices }: { offices: ContactOffice[] }) {
   </ul>;
 }
 
-function Channels({ channels, value, onChange, reduced }: { channels: ContactChannel[]; value: string; onChange: (value: string) => void; reduced: boolean }) {
+function Channels({ channels, value, onChange, reduced, translate }: { channels: ContactChannel[]; value: string; onChange: (value: string) => void; reduced: boolean; translate: (text: string) => string }) {
   const id = useId();
   const [direction, setDirection] = useState(1);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -371,13 +373,13 @@ function Channels({ channels, value, onChange, reduced }: { channels: ContactCha
   }
   return <div className={styles.channels}>
     <LayoutGroup id={id}>
-      <div className={styles.channelList} role="tablist" aria-orientation="vertical" aria-label="Ways to reach us" onKeyDown={onKeyDown}>
+      <div className={styles.channelList} role="tablist" aria-orientation="vertical" aria-label={translate("Ways to reach us")} onKeyDown={onKeyDown}>
         {channels.map((channel, index) => {
           const selected = channel.value === active.value;
           return <button key={channel.value} ref={node => { refs.current[index] = node; }} type="button" role="tab" id={`${id}-tab-${channel.value}`} aria-selected={selected} aria-controls={`${id}-panel`} tabIndex={selected ? 0 : -1} className={styles.channel} onClick={() => choose(channel.value)}>
             {selected && <motion.span layoutId="channel" className={styles.channelHighlight} transition={reduced ? { duration: 0 } : motionTokens.spring.morph} aria-hidden="true" />}
             <span className={styles.channelIcon}>{channel.icon}</span>
-            <span className={styles.channelText}><span>{channel.label}</span><span>{channel.meta}</span></span>
+            <span className={styles.channelText}><span>{translate(channel.label)}</span><span>{translate(channel.meta)}</span></span>
           </button>;
         })}
       </div>
@@ -403,6 +405,7 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
   defaultChannel,
   onChannelChange,
   offices = contactExampleOffices,
+  translate = (text: string) => text,
   className,
 }, ref) {
   const id = useId();
@@ -419,15 +422,15 @@ export const ContactSection = forwardRef<HTMLElement, ContactSectionProps>(funct
   return <section ref={ref} className={[styles.contact, className].filter(Boolean).join(" ")} data-variant={variant} aria-labelledby={`${id}-title`}>
     <div className={styles.inner}>
       <div className={styles.intro}>
-        <h2 id={`${id}-title`} className={styles.title}>{title ?? copy.title}</h2>
-        <p className={styles.description}>{description ?? copy.description}</p>
+        <h2 id={`${id}-title`} className={styles.title}>{title ?? translate(copy.title)}</h2>
+        <p className={styles.description}>{description ?? translate(copy.description)}</p>
         {variant === "form" && <ul className={styles.facts}>
-          <li><Clock size={16} strokeWidth={1.75} aria-hidden="true" />Replies within one business day</li>
-          <li><Mail size={16} strokeWidth={1.75} aria-hidden="true" /><span>contact@shuroq.com</span><CopyButton value="contact@shuroq.com" label="Copy email" iconOnly variant="plain" /></li>
+          <li><Clock size={16} strokeWidth={1.75} aria-hidden="true" />{translate("Replies within one business day")}</li>
+          <li><Mail size={16} strokeWidth={1.75} aria-hidden="true" /><span>contact@shuroq.com</span><CopyButton value="contact@shuroq.com" label={translate("Copy email")} iconOnly variant="plain" /></li>
         </ul>}
       </div>
-      {variant === "form" && <ContactForm topics={topics} onSubmit={onSubmit} reduced={reduced} />}
-      {variant === "channels" && <Channels channels={channels} value={activeChannel} onChange={setChannel} reduced={reduced} />}
+      {variant === "form" && <ContactForm topics={topics} onSubmit={onSubmit} reduced={reduced} translate={translate} />}
+      {variant === "channels" && <Channels channels={channels} value={activeChannel} onChange={setChannel} reduced={reduced} translate={translate} />}
       {variant === "offices" && <Offices offices={offices} />}
     </div>
   </section>;

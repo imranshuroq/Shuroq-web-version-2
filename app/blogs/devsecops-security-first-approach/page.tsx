@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 
-import BlogArticlePage from "@/components/resources/blog-article-page";
-import { blogArticles } from "@/components/resources/blogs-content";
-
-const post = blogArticles[3];
-const related = blogArticles.filter((article) => article.slug !== post.slug);
+import DevsecopsSecurityFirstApproachBody from "./devsecops-security-first-approach-body";
 
 export const metadata: Metadata = {
-  title: `${post.title} · Shuroq`,
-  description: post.excerpt,
+  title: "DevSecOps: Security First Approach · Shuroq",
+  description: "Integrating security into CI/CD pipelines effectively for robust application security.",
 };
 
 export default function ArticleRoute() {
-  return <BlogArticlePage post={post} related={related} />;
+  return <DevsecopsSecurityFirstApproachBody />;
 }

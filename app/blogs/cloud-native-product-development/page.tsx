@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 
-import BlogArticlePage from "@/components/resources/blog-article-page";
-import { blogArticles } from "@/components/resources/blogs-content";
-
-const post = blogArticles[0];
-const related = blogArticles.filter((article) => article.slug !== post.slug);
+import CloudNativeProductDevelopmentBody from "./cloud-native-product-development-body";
 
 export const metadata: Metadata = {
-  title: `${post.title} · Shuroq`,
-  description: post.excerpt,
+  title: "Cloud-Native Product Development · Shuroq",
+  description: "Building scalable, resilient applications using modern cloud-native architecture.",
 };
 
 export default function ArticleRoute() {
-  return <BlogArticlePage post={post} related={related} />;
+  return <CloudNativeProductDevelopmentBody />;
 }

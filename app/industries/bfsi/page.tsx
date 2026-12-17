@@ -1,20 +1,12 @@
 import type { Metadata } from "next";
 
-import { IndustryPage } from "@/components/industry/industry-page";
-import { getIndustry, industries } from "@/components/industry/industry-data";
-
-const industry = getIndustry("bfsi")!;
+import BfsiBody from "./bfsi-body";
 
 export const metadata: Metadata = {
   title: "BFSI — Industries — Shuroq",
-  description: industry.heroLead,
+  description: "Banking, financial services and insurance solutions from Shuroq."
 };
 
-export default function BfsiPage() {
-  return (
-    <IndustryPage
-      industry={industry}
-      related={industries.filter((item) => item.slug !== industry.slug)}
-    />
-  );
+export default function Page() {
+  return <BfsiBody />;
 }

@@ -33,25 +33,26 @@ const cloudCapabilityTints = [
  * expandable capabilities, a segmented "where to start" switcher, a typographic
  * layer diagram and ruled use cases. Only the site-wide bands are shared.
  */
-export function CloudNativePage() {
+export function CloudNativePage({ tr }: { tr?: (text: string) => string }) {
+  const translate = tr ?? ((value: string) => value);
   return (
     <main>
-      <ServiceHero {...cloudHero} />
+      <ServiceHero {...cloudHero} tr={translate} />
 
       {/* Overview — the same quiet expandable copy treatment. */}
       <section className="section" style={{ paddingBottom: 0 }}>
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">{cloudOverview.title}</h2>
+            <h2 className="section-title">{translate(cloudOverview.title)}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              {cloudOverview.lead}
+              {translate(cloudOverview.lead)}
             </p>
           </div>
           <div className="arc-industry-tokens">
-            <ExpandableText lines={4}>
+            <ExpandableText lines={4} moreLabel={translate("Read more")} lessLabel={translate("Show less")}>
               {cloudOverview.paragraphs.map((paragraph) => (
                 <p key={paragraph} style={{ marginTop: 16 }}>
-                  {paragraph}
+                  {translate(paragraph)}
                 </p>
               ))}
             </ExpandableText>
@@ -71,9 +72,9 @@ export function CloudNativePage() {
       >
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">What we deliver</h2>
+            <h2 className="section-title">{translate("What we deliver")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              The practices that make a cloud product dependable in production.
+              {translate("The practices that make a cloud product dependable in production.")}
             </p>
           </div>
           <div className="arc-industry-tokens arc-service-tokens" style={{ display: "grid", gap: 12 }}>
@@ -85,11 +86,11 @@ export function CloudNativePage() {
                   "--surface-muted": `color-mix(in srgb, ${cloudCapabilityTints[i % cloudCapabilityTints.length]} 74%, var(--bg))`,
                 } as CSSProperties}
               >
-                <ExpandableCard title={item.title} description={item.summary}>
+                <ExpandableCard title={translate(item.title)} description={translate(item.summary)}>
                   <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)", lineHeight: 1.5 }}>
                     {item.details.map((detail) => (
                       <li key={detail} style={{ padding: "4px 0" }}>
-                        {detail}
+                        {translate(detail)}
                       </li>
                     ))}
                   </ul>
@@ -106,12 +107,12 @@ export function CloudNativePage() {
       <section className="section">
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">Where to start</h2>
+            <h2 className="section-title">{translate("Where to start")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              The right entry point depends on what you are running today.
+              {translate("The right entry point depends on what you are running today.")}
             </p>
           </div>
-          <CloudStartTabs points={cloudStartingPoints} />
+          <CloudStartTabs points={cloudStartingPoints} tr={translate} />
         </div>
       </section>
 
@@ -126,9 +127,9 @@ export function CloudNativePage() {
       >
         <div className="container grid-2" style={{ alignItems: "start" }}>
           <div className="sticky-col">
-            <h2 className="section-title">The platform, layer by layer</h2>
+            <h2 className="section-title">{translate("The platform, layer by layer")}</h2>
             <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-              Each layer has one job and a clear boundary with the next.
+              {translate("Each layer has one job and a clear boundary with the next.")}
             </p>
           </div>
           <div style={{ borderTop: "1px solid var(--border)" }}>
@@ -149,9 +150,9 @@ export function CloudNativePage() {
                     0{i + 1}
                   </span>
                   <h3 className="subheading" style={{ marginTop: 8 }}>
-                    {layer.title}
+                    {translate(layer.title)}
                   </h3>
-                  <p style={{ marginTop: 4, color: "var(--muted)" }}>{layer.detail}</p>
+                  <p style={{ marginTop: 4, color: "var(--muted)" }}>{translate(layer.detail)}</p>
                 </div>
                 <p
                   style={{
@@ -175,9 +176,9 @@ export function CloudNativePage() {
       {/* Use cases — ruled rows with a number, not filled cards. */}
       <section className="section">
         <div className="container">
-          <h2 className="section-title">Where this applies</h2>
+          <h2 className="section-title">{translate("Where this applies")}</h2>
           <p className="body-lg" style={{ marginTop: 16, color: "var(--muted)" }}>
-            Four situations where cloud-native engineering makes a measurable difference.
+            {translate("Four situations where cloud-native engineering makes a measurable difference.")}
           </p>
           <div style={{ marginTop: 48, borderTop: "1px solid var(--border)" }}>
             {cloudUseCases.map((item, i) => (
@@ -185,8 +186,8 @@ export function CloudNativePage() {
                 <span style={{ fontSize: 12, color: "var(--muted)", fontVariantNumeric: "tabular-nums" }}>
                   0{i + 1}
                 </span>
-                <h3 className="subheading">{item.title}</h3>
-                <p style={{ color: "var(--muted)", lineHeight: 1.5 }}>{item.text}</p>
+                <h3 className="subheading">{translate(item.title)}</h3>
+                <p style={{ color: "var(--muted)", lineHeight: 1.5 }}>{translate(item.text)}</p>
               </div>
             ))}
           </div>
@@ -208,8 +209,8 @@ export function CloudNativePage() {
           } as CSSProperties}
         >
           <LogoMarquee
-            title={cloudStack.title}
-            description={cloudStack.description}
+            title={translate(cloudStack.title)}
+            description={translate(cloudStack.description)}
             brands={cloudStack.brands}
             tone="mono"
           />
@@ -218,7 +219,7 @@ export function CloudNativePage() {
 
       <SectionDivider />
 
-      <ServiceClosing cta={cloudCta} crossLink={cloudCrossLink} />
+      <ServiceClosing cta={cloudCta} crossLink={cloudCrossLink} tr={translate} />
     </main>
   );
 }
