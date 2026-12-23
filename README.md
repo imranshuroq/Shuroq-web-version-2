@@ -96,105 +96,42 @@ This repository is the complete public site:
 
 ---
 
-## Running locally
-
-You'll need Node.js 20.9 or newer (22 or 24 recommended) and npm.
+## Clone this repository
 
 ```bash
 git clone https://github.com/imranshuroq/Shuroq-web-version-2.git
 cd Shuroq-web-version-2
-npm install
-cp .env.example .env.local
-npm run dev
 ```
 
-Open http://localhost:3000.
+---
 
-For a production build:
+## Scripts
 
-```bash
-npm run build
-npm run start
-```
+Requires Node.js 20.9 or newer (Node 22 or 24 recommended) and npm. Install
+dependencies with `npm install` before running the scripts below.
 
-### Environment variables
-
-Put these in `.env.local`. Don't commit that file.
-
-| Variable | When it's needed | What it does |
-| --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | AI assistant | The Cloudflare account running Workers AI |
-| `CLOUDFLARE_API_TOKEN` | AI assistant | API token with Workers AI access |
-| `PAGES_EXPORT` | GitHub Pages builds | Set to `1` to produce a static export |
-| `NEXT_PUBLIC_BASE_PATH` | Sub-path hosting | Base path when the site isn't at the domain root |
-
-The rest of the site runs fine without the Cloudflare credentials. The assistant
-just returns a `503` until they're set.
-
-### Scripts
+### Development
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the dev server on port 3000 |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | Run ESLint |
-| `npm run check:i18n` | Make sure every page has all four translations |
-| `npm run check:assistant` | Run the assistant checks (markdown, leak guard, streaming, chat store, context) |
+| `npm run dev` | Start the Next.js dev server with Turbopack at http://localhost:3000 |
+| `npm run build` | Create an optimised production build |
+| `npm run start` | Serve the production build locally |
+| `npm run lint` | Check the codebase with ESLint |
+
+### Quality checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run check:i18n` | Verify that every page has complete copy in all four languages |
+| `npm run check:assistant` | Run the full assistant test suite — markdown rendering, leak guard, streaming, chat store and context handling |
+
+### Static export (GitHub Pages)
+
+| Command | What it does |
+| --- | --- |
 | `npm run build:pages` | Build the static export for GitHub Pages |
-| `npm run publish:pages` | Publish the static export to GitHub Pages |
-
----
-
-## Project layout
-
-```text
-app/
-  page.tsx                  Home page
-  layout.tsx                Root layout, metadata, theme provider
-  globals.css               Design tokens and shared styles
-  api/assistant/            Streaming AI assistant endpoint
-  api/contact/              Contact form endpoint
-  about/ careers/ contact/  Company pages
-  product-engineering/      Service pages (cloud native, platform, SRE, DevSecOps, data, automation)
-  shuroqx/ rise/            Product pages
-  blogs/ events/ skill-rubrics/
-components/
-  nav/                      Site navigation and mobile menu
-  i18n/                     Language provider, switcher and page copy
-  home/ marketplace/        Page sections
-  unlumen-ui/ motion-lexicon/ design-master/  Motion and interactive blocks
-  arc/ brand/ hero/ ui/     Shared chrome and primitives
-public/                     Static assets, legacy pages and media
-scripts/                    Build, publish, i18n and assistant checks
-```
-
----
-
-## Languages
-
-The site is available in English (`en`), Arabic (`ar`, right-to-left), Chinese
-(`zh`) and French (`fr`). Page copy lives in `components/i18n/pages/`; shared
-navigation, footer and UI strings are in `components/i18n/translations.ts`. The
-visitor's choice is saved in the browser, and `<html lang>` and `<html dir>` are
-updated before paint.
-
-Run `npm run check:i18n` after changing any copy.
-
----
-
-## AI assistant
-
-The home page chat widget streams answers from `POST /api/assistant`.
-
-- Send `{ "messages": [{ "role": "user", "content": "..." }] }`.
-- Receive `text/event-stream` chunks shaped like `data: {"delta":"..."}`, ending
-  with `data: [DONE]`.
-- Message count, message length and request size are limited on the server.
-- Behind Cloud Run the route checks the forwarded host and protocol when
-  validating the browser `Origin` header.
-
-Tests: `npm run check:assistant`.
+| `npm run publish:pages` | Publish the static export to the GitHub Pages repository |
 
 ---
 
