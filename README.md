@@ -130,31 +130,6 @@ dependencies with `npm install` before running the scripts below.
 | `npm run check:i18n` | Verify that every page has complete copy in all four languages |
 | `npm run check:assistant` | Run the full assistant test suite — markdown rendering, leak guard, streaming, chat store and context handling |
 
-### Static export (GitHub Pages)
-
-| Command | What it does |
-| --- | --- |
-| `npm run build:pages` | Build the static export for GitHub Pages |
-| `npm run publish:pages` | Publish the static export to the GitHub Pages repository |
-
----
-
-## Deployment
-
-| Environment | URL | Source |
-| --- | --- | --- |
-| Production (Cloud Run) | https://shuroq-web-version-2-109374193088.asia-south1.run.app | `imranshuroq/Shuroq-web-version-2`, branch `Shuroq-web-version-2` |
-| Vercel | https://shuroq.vercel.app | `shuroq064-a/Shuroq-website`, branch `main` |
-| GitHub Pages mirror | https://shuroq064-a.github.io/ | `shuroq064-a/shuroq064-a.github.io` |
-
-The Cloud Run service (`shuroq-web-version-2`, region `asia-south1`) builds from
-the repository `Dockerfile` and reads `CLOUDFLARE_ACCOUNT_ID` and
-`CLOUDFLARE_API_TOKEN` from Secret Manager.
-
-More detail, account notes and recovery steps are in [`imrangihub.md`](imrangihub.md)
-(Cloud Run redeploy runbook), [`DEPLOYMENT.md`](DEPLOYMENT.md) (Vercel, GitHub
-Pages and push workflow) and [`DESIGN.md`](DESIGN.md) (the design system).
-
 ---
 
 ## Get in touch
