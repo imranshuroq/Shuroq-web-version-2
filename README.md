@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://shuroq-web-version-2-109374193088.asia-south1.run.app"><strong>Visit the live site</strong></a>
+  <a href="https://shuroq-web-version-2-109374193088.asia-south1.run.app"><strong>Visit Shuroq&nbsp;→</strong></a>
 </p>
 
 ---
