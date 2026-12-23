@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="public/logo.png" alt="Shuroq" width="180" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/branding/brand-logo-light.png" />
+    <source media="(prefers-color-scheme: light)" srcset="public/branding/brand-logo.jpg" />
+    <img src="public/branding/brand-logo.jpg" alt="Shuroq — Tech Redefined" width="320" />
+  </picture>
 </p>
 
 <h1 align="center">Shuroq — Engineering for what's next</h1>
