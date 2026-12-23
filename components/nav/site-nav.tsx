@@ -183,7 +183,7 @@ export default function SiteNav() {
      one here: Shuroqx and Nizam still carry the pages they were launched
      with, and Rise has its own. */
   const marketplaceLinks = [
-    { href: "/botkube", label: t("nav.shuroqx") },
+    { href: "/shuroqx", label: t("nav.shuroqx") },
     { href: "/kubernetes-services", label: t("nav.nizam") },
     { href: "/rise", label: t("nav.rise") },
   ];

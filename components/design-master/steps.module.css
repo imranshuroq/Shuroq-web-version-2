@@ -1,0 +1,219 @@
+/* Steps adapted from the 0nlytype registry item (via design-master),
+   mapped onto the site's light/dark tokens. */
+
+.steps {
+  --ink: var(--fg);
+  --graphite: color-mix(in srgb, var(--fg) 78%, transparent);
+  --pencil: var(--muted);
+  --rule: var(--border);
+  --rule-strong: color-mix(in srgb, var(--fg) 34%, transparent);
+  --accent: var(--lifecycle-green, #15803d);
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1.125rem;
+  --space-5: 1.6875rem;
+  --space-6: 2.5rem;
+  --mp: 1.3rem;
+  --mp-lh: 1.25;
+  --f: 3rem;
+  --ff: clamp(3.25rem, 4.6vw, 4.5rem);
+  --moderato: 320ms;
+  --andante: 640ms;
+  --exhale: cubic-bezier(0.16, 1, 0.3, 1);
+  --spiccato: cubic-bezier(0.34, 1.5, 0.5, 1);
+
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-5);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--rule);
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step, decimal-leading-zero);
+  grid-row: 1 / span 3;
+  align-self: start;
+  color: var(--pencil);
+  font-size: var(--f);
+  font-weight: 200;
+  font-stretch: 88%;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.step > * {
+  grid-column: 2;
+  min-inline-size: 0;
+}
+
+.step > * + * {
+  margin-block-start: var(--space-3);
+}
+
+.step[data-done]::before {
+  color: var(--ink);
+}
+
+.step[data-current]::before {
+  color: var(--accent);
+  font-weight: 300;
+  animation: stepLand var(--moderato) var(--spiccato);
+}
+
+@keyframes stepLand {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.12em);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ rise */
+
+.steps[data-variant="rise"] {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.steps[data-variant="rise"] > .step {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: 0;
+  border: 0;
+}
+
+.steps[data-variant="rise"] > .step > * {
+  grid-column: 1;
+  padding-inline-end: var(--space-5);
+}
+
+.steps[data-variant="rise"] > .step::before {
+  grid-row: auto;
+  box-sizing: border-box;
+  padding-block: 0 0.12em;
+  margin-block-end: var(--space-4);
+  font-size: var(--ff);
+  font-weight: 100;
+  font-stretch: 100%;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  border-block-end: 1px solid var(--rule-strong);
+  animation: none;
+  transition: color var(--moderato);
+}
+
+.steps[data-variant="rise"] > .step[data-current]::before {
+  font-weight: 200;
+}
+
+/* ---------------------------------------------------------------- titles */
+
+.stepTitle {
+  margin: 0;
+  font-size: var(--mp);
+  font-weight: 500;
+  line-height: var(--mp-lh);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.stepButton {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 160ms ease;
+}
+
+.stepButton:hover,
+.stepButton:focus-visible {
+  text-decoration-color: currentColor;
+  outline: none;
+}
+
+.step[data-done] .stepTitle {
+  color: var(--graphite);
+}
+
+.step[data-current] .stepTitle {
+  color: var(--ink);
+}
+
+.stepDescription {
+  margin: 0;
+  color: var(--graphite);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+}
+
+.step[data-current] .stepDescription {
+  color: var(--graphite);
+}
+
+.steps[data-variant="rise"] > .step > .stepDescription {
+  margin-block-start: var(--space-3);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .steps[data-variant="rise"] {
+    grid-auto-flow: row;
+    gap: var(--space-6);
+  }
+
+  .steps[data-variant="rise"] > .step > * {
+    padding-inline-end: 0;
+  }
+
+  .steps[data-variant="rise"] > .step::before {
+    font-size: var(--f);
+  }
+
+  .steps[data-variant="rise"] > .step::before {
+    margin-block-end: var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step[data-current]::before {
+    animation: none;
+  }
+
+  .steps[data-variant="rise"] > .step::before {
+    transition: none;
+  }
+}

@@ -28,7 +28,7 @@ const footerColumns = [
   {
     title: "Marketplace",
     links: [
-      { label: "Shuroqx", href: "/botkube" },
+      { label: "Shuroqx", href: "/shuroqx" },
       { label: "Nizam", href: "/kubernetes-services" },
       { label: "Rise", href: "/rise" },
     ],

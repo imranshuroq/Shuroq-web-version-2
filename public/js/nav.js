@@ -624,8 +624,8 @@ function showSolutionsSubmenu() {
                 <h3>Marketplace</h3>
             </div>
             <div class="submenu-items">
-                <a href="/botkube" class="submenu-item">
-                    <i class="fas fa-robot"></i> Botkube Enterprise
+                <a href="/shuroqx" class="submenu-item">
+                    <i class="fas fa-robot"></i> Shuroqx
                 </a>
                 <a href="/kubernetes-services" class="submenu-item">
                     <i class="fas fa-dharmachakra"></i> Managed Services for Kubernetes

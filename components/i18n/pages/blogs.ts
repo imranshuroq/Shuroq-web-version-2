@@ -212,6 +212,8 @@ export const blogsSharedCopy = {
     "Check your inbox to confirm.": "请查收邮件以确认订阅。",
     "Use a different email": "使用其他邮箱",
     "The link went to": "链接已发送至",
+    "Get the latest from the journal": "获取博客最新文章",
+    "One email when we publish something worth reading. No noise, unsubscribe anytime.": "每当我们发布值得一读的内容时发送一封邮件。没有杂讯，可随时退订。",
     "All": "全部",
     "Filter by category": "按类别筛选",
     "All posts": "所有文章",

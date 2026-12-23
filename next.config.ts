@@ -192,8 +192,11 @@ const nextConfig: NextConfig = {
       { source: "/prometheus/index.html", destination: "/observability-consult", permanent: false },
       // The Marketplace and Resources pages are now Next.js routes. The old
       // static URLs stay reachable as aliases of the new pages.
-      { source: "/botkube/index.html", destination: "/botkube", permanent: false },
-      { source: "/botkube/", destination: "/botkube", permanent: false },
+      { source: "/botkube", destination: "/shuroqx", permanent: true },
+      { source: "/botkube/", destination: "/shuroqx", permanent: true },
+      { source: "/botkube/index.html", destination: "/shuroqx", permanent: true },
+      { source: "/shuroqx/index.html", destination: "/shuroqx", permanent: false },
+      { source: "/shuroqx/", destination: "/shuroqx", permanent: false },
       {
         source: "/kubernetes-services/index.html",
         destination: "/kubernetes-services",

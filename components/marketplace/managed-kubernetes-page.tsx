@@ -22,7 +22,7 @@ const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
   {
     title: tr("Marketplace"),
     links: [
-      { label: tr("Shuroqx"), href: "/botkube" },
+      { label: tr("Shuroqx"), href: "/shuroqx" },
       { label: tr("Nizam"), href: "/kubernetes-services" },
       { label: tr("Rise"), href: "/rise" },
     ],
@@ -296,7 +296,7 @@ export default function ManagedKubernetesPage({ tr }: { tr?: (text: string) => s
               <Link href="/contact" className="btn btn-pill btn-black">
                 {translate("Talk to our team")}
               </Link>
-              <Link href="/botkube" className="btn btn-pill btn-glass-light">
+              <Link href="/shuroqx" className="btn btn-pill btn-glass-light">
                 {translate("Add governed ChatOps")}
               </Link>
             </div>
