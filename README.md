@@ -6,8 +6,6 @@
   </picture>
 </p>
 
-<h1 align="center">Shuroq — Engineering for what's next</h1>
-
 <p align="center">
   The official website for <strong>Shuroq</strong>, a technology services and digital
   engineering company based in Hyderabad, India.
