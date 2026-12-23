@@ -54,13 +54,13 @@ export function LanguageSwitcher({ variant = "bar" }: { variant?: "bar" | "menu"
         aria-expanded={open}
         aria-label={t("lang.label")}
       >
-        <Globe size={15} strokeWidth={2} aria-hidden="true" />
+        <Globe size={16} strokeWidth={2} aria-hidden="true" />
         {variant === "menu" && (
           <span className={styles.menuLabel}>{t("lang.label")}</span>
         )}
         <span className={styles.name}>{current.nativeName}</span>
         <ChevronDown
-          size={13}
+          size={14}
           strokeWidth={2.5}
           aria-hidden="true"
           className={styles.chevron}

@@ -18,21 +18,26 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 8px;
   background: transparent;
   color: var(--nav-fg, #111);
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.14px;
   cursor: pointer;
   transition: background-color 150ms ease, color 0.35s ease;
 }
 
-.trigger:hover { background: color-mix(in srgb, var(--nav-fg, #111) 12%, transparent); }
+/* Same hover/open pill the other items in the bar get from their highlight:
+   a 5% black wash on an 8px rounded rectangle, not a lighter glass bubble. */
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.05);
+}
 
 .trigger:focus-visible {
   outline: 2px solid var(--nav-fg, #111);
@@ -53,7 +58,10 @@
   font-weight: 500;
 }
 
-.root[data-variant="menu"] .trigger:hover { background: rgba(0, 0, 0, 0.05); }
+.root[data-variant="menu"] .trigger:hover,
+.root[data-variant="menu"] .trigger[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.05);
+}
 
 .root[data-variant="menu"] .trigger:focus-visible {
   outline: 2px solid #111;
@@ -92,44 +100,35 @@
 
 .chevron[data-open="true"] { transform: rotate(180deg); }
 
-/* The list of languages. In the bar it drops from the control; in the menu
-   it drops from the row and covers the page below it. */
+/* The list of languages. It mirrors the menu dropdowns in the bar: the same
+   white rounded-2xl panel, hairline border, soft shadow and blurred backing,
+   dropped by the same gap under the pill. */
 .menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 24px);
   inset-inline-end: 0;
   z-index: 70;
-  min-width: 152px;
+  min-width: 238px;
   margin: 0;
-  padding: 6px;
+  padding: 8px 10px 8px 8px;
   list-style: none;
-  border: 1px solid color-mix(in srgb, var(--nav-fg, #111) 14%, transparent);
+  border: 1px solid rgba(0, 0, 0, 0.05);
   border-radius: 16px;
-  background: rgb(255 255 255 / 78%);
-  color: var(--nav-fg, #111);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-  box-shadow: 0 18px 36px -18px rgb(0 0 0 / 35%);
+  background: #fff;
+  color: #111;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: none;
   transform-origin: top right;
 }
 
-/* Over a dark backdrop the bar turns white on dark glass, so the dropdown
-   follows the same tone instead of dropping a white panel under it. */
-:global(.nav-glass[data-tone="dark"]) .menu {
-  border-color: rgb(255 255 255 / 16%);
-  background: rgb(18 18 18 / 74%);
-  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 70%);
-}
-
 .root[data-variant="menu"] .menu {
+  top: calc(100% + 8px);
   inset-inline: 8px auto;
   min-width: 0;
   width: calc(100% - 16px);
-  border-color: rgba(0, 0, 0, 0.06);
-  background: #fff;
-  color: #111;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  padding: 6px;
+  border-radius: 14px;
   box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.35);
   transform-origin: top left;
 }
@@ -144,35 +143,43 @@
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 6px;
   background: transparent;
-  color: color-mix(in srgb, var(--nav-fg, #111) 82%, transparent);
+  color: #262626;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: -0.14px;
   text-align: start;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
 .option:hover {
-  background: color-mix(in srgb, var(--nav-fg, #111) 10%, transparent);
-  color: var(--nav-fg, #111);
+  background: rgba(0, 0, 0, 0.05);
+  color: #171717;
 }
 
-.option[data-active="true"] {
-  color: var(--nav-fg, #111);
-  font-weight: 600;
+.option[data-active="true"] { color: #111; }
+
+.root[data-variant="menu"] .option {
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: normal;
+  letter-spacing: 0;
+  color: #2a2a2a;
 }
 
-.root[data-variant="menu"] .option { color: #2a2a2a; }
 .root[data-variant="menu"] .option:hover { background: rgba(0, 0, 0, 0.05); color: #000; }
-.root[data-variant="menu"] .option[data-active="true"] { color: #000; }
+.root[data-variant="menu"] .option[data-active="true"] { color: #000; font-weight: 600; }
 
 .nativeName { min-width: 0; }
 
-.check { flex: none; }
+.check { flex: none; color: #737373; }
 
 @media (prefers-reduced-motion: reduce) {
   .chevron { transition: none; }
