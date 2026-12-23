@@ -19,17 +19,50 @@ export function LanguageSwitcher({ variant = "bar" }: { variant?: "bar" | "menu"
   const { locale, setLocale, t } = useLanguage();
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const closeTimer = React.useRef<number | null>(null);
   const current = localeList.find((entry) => entry.code === locale) ?? localeList[0];
+
+  const cancelClose = React.useCallback(() => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  const closeNow = React.useCallback(() => {
+    cancelClose();
+    setOpen(false);
+  }, [cancelClose]);
+
+  /* The menu bar opens its panels as soon as the pointer lands on the
+     trigger, and closes them when it leaves the bar. The picker mirrors that:
+     hover opens it, and leaving schedules the same close with a short grace
+     period so the pointer can cross the gap into the panel. */
+  const hoverHandlers =
+    variant === "bar"
+      ? {
+          onPointerEnter: () => {
+            cancelClose();
+            setOpen(true);
+          },
+          onPointerLeave: () => {
+            cancelClose();
+            closeTimer.current = window.setTimeout(() => setOpen(false), 140);
+          },
+        }
+      : {};
+
+  React.useEffect(() => cancelClose, [cancelClose]);
 
   /* A tap outside the picker closes it, the way a tap outside the bar closes
      a dropdown in it. */
   React.useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) closeNow();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") closeNow();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -37,19 +70,30 @@ export function LanguageSwitcher({ variant = "bar" }: { variant?: "bar" | "menu"
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, closeNow]);
 
   const choose = (next: (typeof localeList)[number]["code"]) => {
     setLocale(next);
-    setOpen(false);
+    closeNow();
   };
 
   return (
-    <div className={styles.root} data-variant={variant} ref={rootRef}>
+    <div className={styles.root} data-variant={variant} ref={rootRef} {...hoverHandlers}>
       <button
         type="button"
         className={styles.trigger}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          cancelClose();
+          setOpen(true);
+        }}
+        onFocus={
+          variant === "bar"
+            ? () => {
+                cancelClose();
+                setOpen(true);
+              }
+            : undefined
+        }
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={t("lang.label")}
@@ -75,10 +119,10 @@ export function LanguageSwitcher({ variant = "bar" }: { variant?: "bar" | "menu"
             className={styles.menu}
             role="listbox"
             aria-label={t("lang.choose")}
-            initial={{ opacity: 0, y: -6, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.97 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 350, damping: 54, bounce: 0 }}
           >
             {localeList.map((entry) => (
               <li key={entry.code}>

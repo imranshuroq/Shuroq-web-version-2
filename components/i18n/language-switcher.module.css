@@ -53,14 +53,16 @@
   padding: 8px 12px;
   justify-content: flex-start;
   border-radius: 8px;
-  color: #111;
+  color: #2a2a2a;
   font-size: 14px;
+  line-height: 1.35;
   font-weight: 500;
 }
 
 .root[data-variant="menu"] .trigger:hover,
 .root[data-variant="menu"] .trigger[aria-expanded="true"] {
   background: rgba(0, 0, 0, 0.05);
+  color: #000;
 }
 
 .root[data-variant="menu"] .trigger:focus-visible {
@@ -95,18 +97,19 @@
 
 .chevron {
   flex: none;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* Same springy turn the bar's menu chevrons get. */
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.chevron[data-open="true"] { transform: rotate(180deg); }
+.chevron[data-open="true"] { transform: translateY(1px) rotate(180deg); }
 
 /* The list of languages. It mirrors the menu dropdowns in the bar: the same
-   white rounded-2xl panel, hairline border, soft shadow and blurred backing,
-   dropped by the same gap under the pill. */
+   white rounded-2xl panel, hairline border, blurred backing, centred under
+   the trigger and dropped by the same gap (24px) under the pill. */
 .menu {
   position: absolute;
   top: calc(100% + 24px);
-  inset-inline-end: 0;
+  left: 50%;
   z-index: 70;
   min-width: 238px;
   margin: 0;
@@ -119,23 +122,24 @@
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   box-shadow: none;
-  transform-origin: top right;
+  translate: -50% 0;
+  transform-origin: top center;
 }
 
 .root[data-variant="menu"] .menu {
   top: calc(100% + 8px);
-  inset-inline: 8px auto;
+  left: auto;
+  inset-inline-start: 8px;
   min-width: 0;
   width: calc(100% - 16px);
   padding: 6px;
   border-radius: 14px;
   box-shadow: 0 18px 36px -18px rgba(0, 0, 0, 0.35);
+  translate: none;
   transform-origin: top left;
 }
 
-/* Arabic and French read right to left in places, so the list is anchored
-   to the inline end of the control rather than to the right edge. */
-[dir="rtl"] .menu { transform-origin: top left; }
+[dir="rtl"] .root[data-variant="menu"] .menu { transform-origin: top right; }
 
 .option {
   display: flex;
