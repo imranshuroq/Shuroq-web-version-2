@@ -53,6 +53,7 @@ const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
 const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
   { label: tr("Privacy"), href: "/privacy/" },
   { label: tr("Terms"), href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 const capabilities = [

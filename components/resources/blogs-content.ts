@@ -297,4 +297,5 @@ export const blogFooterColumns: SiteFooterColumn[] = [
 export const blogFooterLegal: SiteFooterLink[] = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];

@@ -46,6 +46,7 @@ const footerColumns = [
 const footerLegal = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 export default function SkillRubricsPage({ tr }: { tr?: (text: string) => string }) {

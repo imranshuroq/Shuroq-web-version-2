@@ -42,6 +42,7 @@ const footerColumns = [
 const footerLegal = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 const benefitIcons = [Presentation, Users, MessagesSquare];

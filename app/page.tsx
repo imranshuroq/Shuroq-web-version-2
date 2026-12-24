@@ -222,6 +222,7 @@ const footerColumns: SiteFooterColumn[] = [
 const footerLegal: SiteFooterLink[] = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 const footerSocials: SiteFooterLink[] = [
@@ -346,7 +347,7 @@ export default function Home() {
       </section>
 
       <SiteFooter
-        className="home-theme-footer"
+        className="site-footer-inverted"
         brand={{ name: "Shuroq", href: "/", wordmark: <BrandWordmark className={styles.footerLogo} /> }}
         tagline="Technology services and digital engineering for what’s next."
         columns={footerColumns}

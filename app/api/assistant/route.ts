@@ -18,9 +18,20 @@ const MAX_ASSISTANT_LENGTH = 1_500;
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+function requestOrigins(request: Request): Set<string> {
+  const origins = new Set<string>([new URL(request.url).origin]);
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const protoHeader = request.headers.get("x-forwarded-proto");
+  const proto = protoHeader
+    ? protoHeader.split(",")[0].trim()
+    : new URL(request.url).protocol.replace(":", "");
+  if (host) origins.add(`${proto}://${host.split(",")[0].trim()}`);
+  return origins;
+}
+
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (origin && !requestOrigins(request).has(origin)) {
     return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
   }
 

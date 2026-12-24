@@ -6,7 +6,6 @@ import * as React from "react";
 import { useEffect, useMemo, useRef } from "react";
 import type { CSSProperties } from "react";
 import gsap from "gsap";
-import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { BrandWordmark } from "@/components/brand/brand";
 import styles from "./animated-footer.module.css";
@@ -223,16 +222,12 @@ export function AnimatedFooter({
   const animateInRef = useRef<() => void>(() => {});
   const animateOutRef = useRef<() => void>(() => {});
 
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  // The footer is a high-contrast ink slab in both themes, independent of the
+  // theme provider so server rendering and first paint never flash white.
+  const footerBackground = background ?? "#000";
+  const footerTextColor = textColor ?? "#fff";
 
-  // The footer is a high-contrast slab: black with white ink in light mode. On
-  // the dark theme it keeps the page's black instead of flipping to white.
-  const footerBackground = background ?? (isDark ? "var(--bg)" : "var(--fg)");
-  const footerTextColor = textColor ?? (isDark ? "var(--fg)" : "var(--bg)");
-
-  // Both themes sit on a black slab, so the ASCII hands keep the warm sand tone
-  // instead of dimming to a dark brown on the dark theme.
+  // The ASCII hands keep the warm sand tone on the black slab.
   const cc = charColor ?? "#e6b093";
   const hcc = hoverCharColor ?? "#ffffff";
 

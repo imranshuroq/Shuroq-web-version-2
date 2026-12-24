@@ -1162,20 +1162,21 @@ html:not(.dark) .hero-gradient-bg .btn-glass-light {
 .footer { background: var(--fg); color: var(--bg); padding: var(--section-y-desktop) 0; }
 .footer a { color: var(--bg); }
 
-/* Arc site footer on the inverted closing surface.
-   The Arc block reads its own design tokens (--text-secondary, --surface, --radius-control, …).
-   Remap them on the footer element instead of importing Arc's global foundation stylesheet, which
-   would overwrite this site's palette, fonts and `color-scheme`. */.site-footer-inverted {
-  --background: var(--fg);
-  --foreground: var(--bg);
-  --surface: color-mix(in srgb, var(--bg) 8%, transparent);
-  --surface-raised: color-mix(in srgb, var(--bg) 10%, transparent);
-  --surface-muted: color-mix(in srgb, var(--bg) 12%, transparent);
-  --text-secondary: color-mix(in srgb, var(--bg) 66%, transparent);
-  --text-muted: color-mix(in srgb, var(--bg) 50%, transparent);
-  --border: color-mix(in srgb, var(--bg) 16%, transparent);
-  --border-subtle: color-mix(in srgb, var(--bg) 10%, transparent);
-  --border-strong: color-mix(in srgb, var(--bg) 30%, transparent);
+/* Closing site footer. The slab stays ink in both light and dark themes so it
+   joins the animated hands close cleanly and never turns into white paper.
+   The Arc block reads its own token names, so remap them here rather than
+   importing Arc's global foundation stylesheet. */
+.site-footer-inverted {
+  --background: #000;
+  --foreground: #fff;
+  --surface: rgb(255 255 255 / 8%);
+  --surface-raised: rgb(255 255 255 / 10%);
+  --surface-muted: rgb(255 255 255 / 12%);
+  --text-secondary: rgb(255 255 255 / 68%);
+  --text-muted: rgb(255 255 255 / 52%);
+  --border: rgb(255 255 255 / 16%);
+  --border-subtle: rgb(255 255 255 / 10%);
+  --border-strong: rgb(255 255 255 / 30%);
   --warning: var(--warn);
   --tracking-body: -0.01em;
   --radius-control: 999px;
@@ -1490,21 +1491,6 @@ main section[class*="hero"]::after {
   width: min(76%, 520px);
 }
 .hero-ascii-word .brand-wordmark-set .brand-wordmark { width: 100%; }
-
-/* The homepage closing footer shares the page theme: colored logo on paper,
-   light logo on the dark surface. */
-.home-theme-footer {
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --surface: color-mix(in srgb, var(--fg) 8%, transparent);
-  --surface-raised: color-mix(in srgb, var(--fg) 10%, transparent);
-  --surface-muted: color-mix(in srgb, var(--fg) 12%, transparent);
-  --text-secondary: color-mix(in srgb, var(--fg) 66%, transparent);
-  --text-muted: color-mix(in srgb, var(--fg) 50%, transparent);
-  --border: color-mix(in srgb, var(--fg) 16%, transparent);
-  --border-subtle: color-mix(in srgb, var(--fg) 10%, transparent);
-  --border-strong: color-mix(in srgb, var(--fg) 30%, transparent);
-}
 
 @media (max-width: 520px) {
   .brand-lockup .brand-wordmark-set { width: 88px; }

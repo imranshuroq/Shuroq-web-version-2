@@ -58,6 +58,7 @@ export const footerColumns: SiteFooterColumn[] = [
 export const footerLegal: SiteFooterLink[] = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 export const footerSocials: SiteFooterLink[] = [

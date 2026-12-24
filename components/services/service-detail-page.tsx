@@ -40,6 +40,7 @@ const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
 const footerLegal = (tr: (text: string) => string): SiteFooterLink[] => [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 const dataVisualKinds = ["pipeline", "warehouse", "dashboard", "forecast", "quality"] as const;

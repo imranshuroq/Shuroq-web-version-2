@@ -207,6 +207,7 @@ const en: Dictionary = {
   "footer.contact": "Contact Us",
   "footer.privacy": "Privacy",
   "footer.terms": "Terms",
+  "footer.accountdeletion": "Account Deletion",
 };
 
 /**
@@ -261,6 +262,8 @@ export const footerLabelKeys: Dictionary = {
   "Contact Us": "footer.contact",
   Privacy: "footer.privacy",
   Terms: "footer.terms",
+  "Account Deletion": "footer.accountdeletion",
+  "Account & Data Deletion": "footer.accountdeletion",
   "Technology services and digital engineering for what’s next.": "footer.tagline",
 };
 
@@ -424,6 +427,7 @@ const ar: Dictionary = {
   "footer.contact": "اتصل بنا",
   "footer.privacy": "الخصوصية",
   "footer.terms": "الشروط",
+  "footer.accountdeletion": "حذف الحساب",
 };
 
 const zh: Dictionary = {
@@ -572,6 +576,7 @@ const zh: Dictionary = {
   "footer.contact": "联系我们",
   "footer.privacy": "隐私",
   "footer.terms": "条款",
+  "footer.accountdeletion": "删除账户",
 };
 
 const fr: Dictionary = {
@@ -735,6 +740,7 @@ const fr: Dictionary = {
   "footer.contact": "Nous contacter",
   "footer.privacy": "Confidentialité",
   "footer.terms": "Conditions",
+  "footer.accountdeletion": "Suppression du compte",
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, ar, zh, fr };

@@ -61,6 +61,7 @@ const footerColumns: SiteFooterColumn[] = [
 const footerLegal: SiteFooterLink[] = [
   { label: "Privacy", href: "/privacy/" },
   { label: "Terms", href: "/terms/" },
+  { label: "Account Deletion", href: "/delete-account/" },
 ];
 
 const footerSocials: SiteFooterLink[] = [
