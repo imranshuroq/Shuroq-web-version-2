@@ -32,7 +32,7 @@ const footerColumns = (tr: (text: string) => string): SiteFooterColumn[] => [
     title: tr("Products"),
     links: [
       { label: tr("Shuroqx"), href: "/shuroqx" },
-      { label: tr("Nizam"), href: "/kubernetes-services" },
+      { label: tr("Nizam"), href: "/nizam" },
       { label: tr("Rise"), href: "/rise" },
     ],
   },

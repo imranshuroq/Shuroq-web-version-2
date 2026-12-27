@@ -184,7 +184,7 @@ export default function SiteNav() {
      with, and Rise has its own. */
   const marketplaceLinks = [
     { href: "/shuroqx", label: t("nav.shuroqx") },
-    { href: "/kubernetes-services", label: t("nav.nizam") },
+    { href: "/nizam", label: t("nav.nizam") },
     { href: "/rise", label: t("nav.rise") },
   ];
 

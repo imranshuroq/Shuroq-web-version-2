@@ -280,7 +280,7 @@ export const blogFooterColumns: SiteFooterColumn[] = [
     title: "Marketplace",
     links: [
       { label: "Shuroqx", href: "/shuroqx" },
-      { label: "Nizam", href: "/kubernetes-services" },
+      { label: "Nizam", href: "/nizam" },
       { label: "Rise", href: "/rise" },
     ],
   },

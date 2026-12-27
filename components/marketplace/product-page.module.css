@@ -264,6 +264,27 @@
   line-height: 1.55;
 }
 
+/* The Design Master / Arc "Stepper" carries the joiner journey and the setup
+   steps. The panel remaps the component's surface and accent tokens onto the
+   page's sand tint so the indicator sits on a card instead of the band. */
+.stepperPanel {
+  margin-top: clamp(36px, 4vw, 56px);
+  padding: clamp(24px, 3.2vw, 48px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--product-tint) 26%, var(--bg));
+  --foreground: var(--fg);
+  --surface: color-mix(in srgb, var(--product-tint) 16%, var(--bg));
+  --surface-muted: color-mix(in srgb, var(--product-tint) 54%, var(--bg));
+  --accent: var(--fg);
+  --accent-strong: var(--fg);
+  --accent-foreground: var(--bg);
+  --accent-subtle: color-mix(in srgb, var(--fg) 10%, var(--bg));
+  --border-strong: color-mix(in srgb, var(--fg) 22%, var(--bg));
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+}
+
 /* ---------------------------------------------------------------- experts */
 
 .experts {
@@ -494,6 +515,27 @@
   color: #0a0a0a;
 }
 
+/* Closing band for the Arc "CTA section" on Nizam. The component reads its
+   palette from tokens, so these remap them to the inverted footer scheme and
+   leave the shared black .cta band above untouched for the other products. */
+.nizamCta {
+  padding: 0;
+  background: #000;
+}
+
+.nizamCtaSection {
+  --background: #000;
+  --foreground: #fff;
+  --surface: rgb(255 255 255 / 6%);
+  --surface-muted: rgb(255 255 255 / 10%);
+  --text-secondary: rgb(255 255 255 / 70%);
+  --text-muted: rgb(255 255 255 / 52%);
+  --border: rgb(255 255 255 / 16%);
+  --border-subtle: rgb(255 255 255 / 10%);
+  --border-strong: rgb(255 255 255 / 30%);
+  --radius-surface: 16px;
+}
+
 /* --------------------------------------------------------------- footer */
 
 .animatedFooter {
@@ -502,6 +544,170 @@
   min-height: 420px;
   overflow: hidden;
   background: #000;
+}
+
+/* ------------------------------------- long-headline and content helpers */
+/* The Nizam hero opens on a full sentence rather than a four-word slogan,
+   so the display size steps down to keep it to a readable three lines. */
+.heroLong h1 {
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+/* Stacked paragraphs under a section lead. */
+.prose {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  margin-top: clamp(28px, 3vw, 40px);
+}
+
+.prose p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Plain bullet lists: the brochure's "•" rows, restyled as one marker per line. */
+.bulletList {
+  display: grid;
+  gap: 14px;
+  max-width: 780px;
+  margin: clamp(28px, 3vw, 40px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bulletList li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.bulletList li::before {
+  position: absolute;
+  top: 0.6em;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg);
+  content: "";
+}
+
+/* Six equal reason cards instead of the five-up benefit strip. */
+.reasonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin-top: clamp(40px, 5vw, 68px);
+}
+
+.reason {
+  padding: clamp(22px, 2.4vw, 30px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--product-tint) 26%, var(--bg));
+}
+
+.reason h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.reason p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Bullet rows inside a module card, so each card lists what it covers. */
+.agentCard ul,
+.spotlight ul {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentCard li,
+.spotlight li {
+  position: relative;
+  padding-left: 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spotlight li {
+  font-size: 15px;
+}
+
+.agentCard li::before,
+.spotlight li::before {
+  position: absolute;
+  top: 0.58em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+/* The letter module, called out full width above the rest. */
+.spotlight {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  margin-top: clamp(28px, 3vw, 44px);
+  padding: clamp(24px, 3vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--product-tint) 30%, var(--bg));
+}
+
+.spotlight h3 {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.spotlight p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.spotlight ul {
+  margin-top: 4px;
+}
+
+/* The brochure's credit line under the numbers. */
+.caption {
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Six reasons as two rows of three; the base strip stays five-up. */
+.benefitStripWide {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* ------------------------------------------------------------ responsive */
@@ -640,5 +846,17 @@
 
   .benefit {
     padding: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .reasonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .reasonGrid {
+    grid-template-columns: 1fr;
   }
 }
